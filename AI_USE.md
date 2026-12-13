@@ -66,6 +66,13 @@ Hackathon rule: declare which AI tools were used and how.
   first page, recommended two panels on a shared year axis instead of a second y-axis (the four
   materials span four orders of magnitude), and updated the README.
 
+### Sun 13 Dec 2026, about 13:20–13:25 Berlin time
+
+- Eva supplied two R-Nano Excel files (France, declarations for 2024). Claude Code showed their
+  structure, found the four materials by CAS number, and added a "Declared in France (R-Nano)"
+  box per material (tonnage band + declared product/article categories, translated to standard
+  English REACH names) to the first page, plus README source and limitation notes.
+
 Human decisions (Eva): project idea and scope, choice of dataset, and review of the monitoring
 assessment in `data/measurement_gap.csv` and the detection-limit comparison in
 `data/detection_vs_predicted.csv` (both compiled with Claude chat).

@@ -47,6 +47,10 @@ predictions are right.** This app puts both facts on one screen.
    Europe, 2004–2020. Search interest fell from 78 to 10 (−87%) while each material grew about
    20–24×. Two panels on a shared year axis; the amounts are on a log scale, so all four
    materials stay visible.
+7. **Declared in France (R-Nano)** (Where it goes page): one box per material with the tonnage
+   band declared to France's nano registry for 2024 and the declared product and article
+   categories. TiO₂ 1,000–10,000 t, ZnO 100–1,000 t, CNT 1–10 t, silver 1–10 kg (declared only as
+   a laboratory chemical).
 
 Example (nano-TiO₂, 2020, model means): about **107,600 t** entered the European system,
 about **44,900 t (42%)** went directly into air, surface water or soil, and about **36,200 t**
@@ -131,6 +135,14 @@ and we don't claim to.
   December 2026, scaled 0–100 (100 = the month with the most interest), file
   `data/google_trends_nanotechnology.csv`, added 13 Dec 2026. The region is not recorded in the
   file. The app uses yearly averages of complete years, 2004–2020 (the overlap with the model).
+- **Declared amounts in France:** ANSES, R-Nano registry, *Tableau de synthèse n°1*, Rapport 2025
+  (declarations for 2024), from [data.gouv.fr](https://www.data.gouv.fr), Licence Ouverte 2.0.
+  Files `data/tableau-de-synthese-ndeg1.xlsx` (one row per substance × declared use: generic name,
+  CAS, tonnage band, use code and label, chemical family) and
+  `data/annexe-au-tableau-de-synthese-ndeg1.xlsx` (declared names → ANSES generic names), included
+  unchanged. The app looks up the four materials by CAS number (TiO₂ 13463-67-7, Ag 7440-22-4,
+  ZnO 1314-13-2, CNT 308068-56-6) and shows the standard REACH product (PC) and article (AC)
+  categories, translated to their standard English names.
 
 ## How it works
 
@@ -191,6 +203,11 @@ The app opens at http://localhost:8501.
   search other words (e.g. "nanomaterials"). The production line is the Empa model's estimate,
   not reported statistics. The chart shows the two trends side by side; it does not show that
   one causes the other.
+- **R-Nano boxes:** tonnage **bands** for **France only**, not exact amounts and not EU totals, so
+  they can't be compared directly with the model's EU tonnages. The registry gives no amount per
+  use, so uses are listed in no particular order (not "main" uses). Free-text use entries
+  (code 0, e.g. "Cosmetique", "Non connu") are left out; cosmetics still appear for TiO₂ and ZnO
+  through the standard code PC39.
 
 ## Pre-existing code
 

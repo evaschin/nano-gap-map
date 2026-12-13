@@ -4,6 +4,7 @@ Run with:  streamlit run app.py
 """
 
 import math
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -302,6 +303,94 @@ def headlines_chart() -> None:
     )
 
 
+RNANO_FILE = Path(__file__).parent / "data" / "tableau-de-synthese-ndeg1.xlsx"
+RNANO_CITATION = (
+    "ANSES, R-Nano – *Tableau de synthèse n°1*, Rapport 2025 (declarations for 2024), "
+    "[data.gouv.fr](https://www.data.gouv.fr), Licence Ouverte 2.0."
+)
+# Looked up by CAS number (the registry's generic CAS); the name is a fallback.
+RNANO_IDS = {
+    "TiO2": ("13463-67-7", "titanium dioxide"),
+    "Ag": ("7440-22-4", "silver"),
+    "ZnO": ("1314-13-2", "zinc oxide"),
+    "CNT": ("308068-56-6", "carbon nanotube"),
+}
+# Standard ECHA/REACH use-descriptor names in English, for the codes that appear for these
+# four materials. Codes not in this list are shown with the registry's French label.
+USE_CODE_EN = {
+    "pc1": "Adhesives, sealants", "pc2": "Adsorbents", "pc9a": "Coatings and paints",
+    "pc9b": "Fillers, putties, plasters", "pc14": "Metal surface treatment products",
+    "pc18": "Inks and toners", "pc20": "pH regulators, flocculants, precipitants",
+    "pc21": "Laboratory chemicals", "pc28": "Perfumes, fragrances",
+    "pc32": "Polymer preparations and compounds", "pc35": "Washing and cleaning products",
+    "pc39": "Cosmetics, personal care products",
+    "ac1": "Vehicles", "ac2": "Machinery, electrical/electronic articles",
+    "ac4": "Stone, plaster, cement, glass and ceramic articles",
+    "ac5": "Fabrics, textiles and apparel", "ac6": "Leather articles", "ac7": "Metal articles",
+    "ac8": "Paper articles", "ac10": "Rubber articles", "ac13": "Plastic articles",
+}
+
+
+def band_en(band: str) -> str:
+    """'1000 à 10 000 t' -> '1,000–10,000 t'; '<= 100 g' -> '≤ 100 g'."""
+    s = str(band).replace(" à ", "–").replace("<=", "≤")
+    return re.sub(r"(\d) (\d{3})", r"\1,\2", re.sub(r"\b(\d)(\d{3})\b", r"\1,\2", s))
+
+
+@st.cache_data
+def rnano_summary() -> pd.DataFrame:
+    """Per material: tonnage band and declared standard product (PC) / article (AC) categories."""
+    d = pd.read_excel(RNANO_FILE)
+    d.columns = ["name", "cas", "band", "use_code", "use_label", "family", "family_code"]
+    d["code"] = d["use_code"].astype(str).str.strip().str.lower()
+    rows = []
+    for m, (cas, name) in RNANO_IDS.items():
+        r = d[(d.cas.astype(str).str.strip() == cas) | (d.name.astype(str).str.lower() == name)]
+        if r.empty:
+            rows.append(dict(material=m, listed=False))
+            continue
+        std = r[r.code.str.fullmatch(r"(pc|ac)\d+[a-z]?") & ~r.code.isin(["pc0", "ac0"])]
+        std = std.drop_duplicates("code")
+        std = std.assign(kind=std.code.str[:2],
+                         num=std.code.str.extract(r"(\d+)")[0].astype(int)).sort_values(["kind", "num"], ascending=[False, True])
+        uses = [(USE_CODE_EN.get(c, l), c.upper()) for c, l in zip(std.code, std.use_label)]
+        rows.append(dict(material=m, listed=True, registry_name=r.name.iloc[0], cas=cas,
+                         band=" / ".join(band_en(b) for b in r.band.unique()), uses=uses))
+    return pd.DataFrame(rows).set_index("material")
+
+
+def rnano_boxes() -> None:
+    """'Declared in France (R-Nano)': one small box per material."""
+    st.subheader("Declared in France (R-Nano)")
+    if not RNANO_FILE.exists():
+        st.info("data/tableau-de-synthese-ndeg1.xlsx not found.")
+        return
+    s = rnano_summary()
+    for col, m in zip(st.columns(len(nd.MATERIALS)), nd.MATERIALS):
+        with col.container(border=True):
+            st.markdown(f"**{nd.MATERIAL_NAMES[m]}**")
+            if m not in s.index or not s.loc[m, "listed"]:
+                st.markdown("*not listed*")
+                continue
+            r = s.loc[m]
+            st.markdown(f"#### {r['band']}")
+            st.caption(f"declared tonnage band, France 2024 · registry name: {r['registry_name']}")
+            products = [u for u, c in r["uses"] if c.startswith("PC")]
+            articles = [u for u, c in r["uses"] if c.startswith("AC")]
+            if products:
+                st.markdown(f"**In products:** {'; '.join(products)}")
+            if articles:
+                st.markdown(f"**In articles:** {'; '.join(articles)}")
+            if not products and not articles:
+                st.markdown("*No standard product or article category declared.*")
+    st.caption(
+        "**Tonnage bands for France only**, not exact amounts and not EU totals: they are not "
+        "directly comparable with the Empa model's EU tonnages above. Uses = standard REACH product "
+        "(PC) and article (AC) categories declared for the substance, in no particular order (the "
+        "registry gives no amount per use); free-text entries are not shown. " + RNANO_CITATION
+    )
+
+
 def page_flows() -> None:
     st.title(f"Where does {nd.MATERIAL_NAMES[material]} go? ({year})")
 
@@ -331,6 +420,7 @@ def page_flows() -> None:
     )
 
     headlines_chart()
+    rnano_boxes()
 
     # ---- Sankey
     st.subheader("Flow from production to final destination")

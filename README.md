@@ -118,8 +118,9 @@ and we don't claim to.
   (`env_ww_spd`), [doi:10.2908/ENV_WW_SPD](https://doi.org/10.2908/ENV_WW_SPD), data updated
   3 Jul 2026, downloaded 13 Dec 2026 from the Eurostat API
   ([SDMX-CSV link](https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ENV_WW_SPD/?format=SDMX-CSV&compressed=true)).
-  Raw download and structure file: `data/env_ww_spd.csv.gz`, `data/env_ww_spd.sdmx.xml.gz`;
-  converted by `make_sludge_csv.py` into `data/eurostat_sludge.csv` (12,929 values, 36
+  Files: `data/env_ww_spd.csv.gz` is the raw data download; `data/env_ww_spd.sdmx.xml.gz` is the
+  Eurostat structure (code list) file for this dataset, which `make_sludge_csv.py` needs to turn
+  country and indicator codes into names. The script converts both into `data/eurostat_sludge.csv` (12,929 values, 36
   countries, 1970–2024). The chart uses urban wastewater treatment plants, thousand tonnes.
 
 ## How it works

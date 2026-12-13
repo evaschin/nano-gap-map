@@ -35,6 +35,13 @@ predictions are right.** This app puts both facts on one screen.
    concentration next to the best published detection limit, on a log scale. In sludge-treated
    soil the detection limit is about **10,000,000×** higher than the predicted concentration; in
    air about **1,000×**. These predictions come from a **Denmark** model, not the EU model above.
+5. **Where sewage sludge goes on fields** (on the Where it goes page): the share of sewage sludge
+   each country spreads on agricultural land, plus compost and other applications (Eurostat,
+   latest year per country), with **Austria** highlighted: **26%** agricultural + **20%**
+   compost & other in 2024. Countries range from 0% (e.g. Netherlands, Switzerland) to 97%
+   (Estonia). For TiO₂, sludge-treated soil is the model's largest environmental destination
+   (48% of environmental releases, 2000–2020). But the model uses **one EU-wide split** (about
+   53% of sludge to soil in 2020), shown as a dashed line.
 
 Example (nano-TiO₂, 2020, model means): about **107,600 t** entered the European system,
 about **44,900 t (42%)** went directly into air, surface water or soil, and about **36,200 t**
@@ -107,6 +114,13 @@ and we don't claim to.
   Predicted concentrations: Gottschalk et al., report for the Danish EPA (2015),
   [annex 2](https://www2.mst.dk/Udgiv/publications/2015/01/978-87-93283-60-2_annex2.pdf)
   (median values; Tables 28–29). Detection limits: the papers linked in the file.
+- **Sewage sludge disposal by country:** Eurostat, *Sewage sludge production and disposal*
+  (`env_ww_spd`), [doi:10.2908/ENV_WW_SPD](https://doi.org/10.2908/ENV_WW_SPD), data updated
+  3 Jul 2026, downloaded 13 Dec 2026 from the Eurostat API
+  ([SDMX-CSV link](https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ENV_WW_SPD/?format=SDMX-CSV&compressed=true)).
+  Raw download and structure file: `data/env_ww_spd.csv.gz`, `data/env_ww_spd.sdmx.xml.gz`;
+  converted by `make_sludge_csv.py` into `data/eurostat_sludge.csv` (12,929 values, 36
+  countries, 1970–2024). The chart uses urban wastewater treatment plants, thousand tonnes.
 
 ## How it works
 
@@ -116,6 +130,8 @@ and we don't claim to.
   - computes in-use stock as "what enters the products stage minus what leaves it that year"
   - checks that every stage balances (inflow = outflow) for all materials and years
 - `app.py` is the Streamlit interface (Plotly charts).
+- `make_sludge_csv.py` unpacks the Eurostat download with Python's `gzip` module and writes
+  `data/eurostat_sludge.csv` (run `python make_sludge_csv.py` to rebuild it).
 - The "Means and Std for flow charts" files are included but not used. They are an aggregated
   version of the same results.
 
@@ -154,6 +170,12 @@ The app opens at http://localhost:8501.
   concentrations come from a **Danish** model (Denmark, not the EU), so they are not directly
   comparable with the EU tonnages elsewhere in the app. Gap factors are rounded to an order of
   magnitude. On a log scale, bar length depends on where the axis starts; compare where bars end.
+- **Sewage sludge chart:** each country's latest reported year, which for Portugal, the UK
+  (both 2012) and Italy (2010) is old; most others are 2022–2024. "Compost & other applications"
+  mixes uses that put sludge on soil with ones that may not. The model's sludge-to-soil line is
+  for model years (≤ 2020), the Eurostat bars mostly for 2024. We only show that practice varies;
+  we have not re-run the model per country, so the chart does not say how much nanomaterial
+  reaches soil in Austria.
 
 ## Pre-existing code
 

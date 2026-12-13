@@ -44,6 +44,21 @@ Hackathon rule: declare which AI tools were used and how.
   Measured? page with a note that the predictions come from a Denmark model, re-ran all checks
   and screenshots, and updated the README.
 
+### Sun 13 Dec 2026, about 12:45–13:00 Berlin time
+
+- Eva downloaded `data/env_ww_spd.sdmx.xml.gz` from Eurostat. Claude Code found that it is the
+  dataset's structure file (code lists, no values) and proposed the Eurostat API link for the
+  data. With Eva's OK, Claude Code downloaded it with curl (`data/env_ww_spd.csv.gz`) and wrote
+  `make_sludge_csv.py`, which reads both files with Python's gzip module and writes
+  `data/eurostat_sludge.csv`.
+- Claude Code added the "Where sewage sludge goes on fields" chart (Austria highlighted).
+  Checking the claim "sludge-treated soil is where the model predicts nanomaterials accumulate"
+  against the model showed it holds for TiO₂ (largest environmental destination, 48%), partly
+  for CNT (2nd, 22%) and not for ZnO (< 1%) or Ag (no such flow). So the note in the app is
+  computed per material instead of stated for all. Claude Code also found that the model uses one
+  EU-wide sludge split (51–58% to soil depending on year) and added it as a dashed line.
+  It re-ran every page × material × year (36/36 passed), checked screenshots, and updated the README.
+
 Human decisions (Eva): project idea and scope, choice of dataset, and review of the monitoring
 assessment in `data/measurement_gap.csv` and the detection-limit comparison in
 `data/detection_vs_predicted.csv` (both compiled with Claude chat).

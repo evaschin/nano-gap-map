@@ -25,6 +25,17 @@ BAND = "rgba(37,125,224,0.18)"
 
 MEASUREMENT_FILE = Path(__file__).parent / "data" / "measurement_gap.csv"
 DETECTION_FILE = Path(__file__).parent / "data" / "detection_vs_predicted.csv"
+SLUDGE_FILE = Path(__file__).parent / "data" / "eurostat_sludge.csv"
+SLUDGE_CITATION = (
+    "Eurostat (2026). *Sewage sludge production and disposal* (env_ww_spd), urban wastewater "
+    "treatment plants, thousand tonnes. "
+    "[doi:10.2908/ENV_WW_SPD](https://doi.org/10.2908/ENV_WW_SPD), data updated 3 Jul 2026."
+)
+HIGHLIGHT = "AT"  # Austria
+# Bar colours: other countries grey; the highlighted country in the app's "environment" orange.
+# Dark = agricultural use, light = compost & other applications.
+AGR_GREY, COMP_GREY = "#8c8c8c", "#cccccc"
+AGR_HI, COMP_HI = ENV_NODE, "#f9ae86"
 DETECTION_NOTE = (
     "Predicted values in this chart come from a **Denmark** model (Gottschalk et al. for the "
     "Danish EPA, 2015), **not** the Empa EU model used elsewhere in this app."
@@ -46,6 +57,138 @@ def get_links(material: str, year: int) -> pd.DataFrame:
 @st.cache_data
 def get_fates(material: str) -> pd.DataFrame:
     return nd.fates_with_uncertainty(material)
+
+
+@st.cache_data
+def sludge_latest() -> pd.DataFrame:
+    """Per country, the latest year with both total and agricultural sludge disposal reported
+    (urban wastewater treatment plants, thousand tonnes) and the shares that go to fields."""
+    d = pd.read_csv(SLUDGE_FILE)
+    d = d[(d.unit == "THS_T") & (d.plant_type == "URB_TP")]
+    w = d.pivot_table(index=["country_code", "country", "year"], columns="indicator",
+                      values="value", aggfunc="first").reset_index()
+    w = w[(w.SLD > 0) & w.SLD_AGR.notna()]
+    w = w.sort_values("year").groupby("country_code").tail(1)
+    w["agr_share"] = w.SLD_AGR / w.SLD
+    w["comp_share"] = w.SLD_COMP / w.SLD  # NaN = not reported (different from 0)
+    return w.sort_values(["agr_share", "comp_share"], ascending=False).reset_index(drop=True)
+
+
+def sludge_soil_note(fates: pd.DataFrame) -> str:
+    """What the Empa model says about sludge-treated soil for the selected material (2000–year)."""
+    name = nd.MATERIAL_NAMES[material]
+    env = (fates[fates.year.between(nd.YEARS[0], year) & fates.fate.isin(nd.ENV_COMPARTMENTS)]
+           .groupby("fate")["mean"].sum().sort_values(ascending=False))
+    if "Sludge-treated soil" not in env.index or env.sum() == 0:
+        return f"The Empa model has no sludge-treated-soil flow for {name}."
+    share = env["Sludge-treated soil"] / env.sum()
+    rank = list(env.index).index("Sludge-treated soil") + 1
+    if share < 0.01:
+        return (f"For {name}, the Empa model sends under 1% of environmental releases to "
+                f"sludge-treated soil ({nd.YEARS[0]}–{year}).")
+    where = ("the **largest** environmental destination" if rank == 1
+             else f"environmental destination no. {rank} (after {', '.join(env.index[:rank - 1])})")
+    return (f"For {name}, the Empa model makes **sludge-treated soil** {where}: "
+            f"**{share:.0%}** of everything it releases to the environment, {nd.YEARS[0]}–{year}.")
+
+
+def share_of(links: pd.DataFrame, source: str, target: str) -> float | None:
+    """Fraction of what leaves `source` that goes to `target` in the model (None if no flow)."""
+    out = links.loc[links.source == source, "value"].sum()
+    to = links.loc[(links.source == source) & (links.target == target), "value"].sum()
+    return to / out if out > 0 and to > 0 else None
+
+
+def sludge_chart(fates: pd.DataFrame, links: pd.DataFrame) -> None:
+    """Share of sewage sludge spread on fields, by country, latest year (Eurostat)."""
+    st.subheader("Where sewage sludge goes on fields")
+    if not SLUDGE_FILE.exists():
+        st.info("data/eurostat_sludge.csv not found: run  python make_sludge_csv.py")
+        return
+    d = sludge_latest()
+    name = nd.MATERIAL_NAMES[material]
+    to_sludge = share_of(links, "Wastewater treatment plant", "Sewage sludge")
+    model_soil = share_of(links, "Sewage sludge", "Sludge-treated soil")
+    st.markdown(
+        "Nanomaterials that go down the drain end up partly in **sewage sludge**, and sludge spread "
+        "on farmland brings them back into soil. "
+        + (f"In the model, wastewater treatment moves "
+           f"{'under 1%' if to_sludge < 0.01 else f'{to_sludge:.0%}'} of the {name} it receives into "
+           f"sludge ({year}). " if to_sludge else "")
+        + sludge_soil_note(fates)
+        + "\n\nThe model uses **one split for the whole EU**"
+        + (f": {model_soil:.0%} of sewage sludge goes to soil in {year} (dashed line)" if model_soil else "")
+        + ". Eurostat's reported disposal shows that real practice differs widely between countries, "
+        "so where the nanomaterial ends up will differ too."
+    )
+
+    hi = d.country_code == HIGHLIGHT
+    labels = [f"<b>{r.country} · {r.year}</b>" if r.country_code == HIGHLIGHT
+              else f"{r.country} · {r.year}" for r in d.itertuples()]
+    comp_text = ["not reported" if pd.isna(v) else f"{v:.0%}" for v in d.comp_share]
+    fig = go.Figure()
+    fig.add_trace(go.Bar(
+        name="Agricultural use", y=labels, x=d.agr_share, orientation="h",
+        marker=dict(color=[AGR_HI if h else AGR_GREY for h in hi]),
+        customdata=list(zip(d.SLD_AGR, d.SLD)),
+        hovertemplate="%{y}<br>Agricultural use: <b>%{x:.0%}</b> "
+                      "(%{customdata[0]:,.1f} of %{customdata[1]:,.1f} thousand t)<extra></extra>",
+    ))
+    fig.add_trace(go.Bar(
+        name="Compost & other applications", y=labels, x=d.comp_share.fillna(0), orientation="h",
+        marker=dict(color=[COMP_HI if h else COMP_GREY for h in hi]),
+        customdata=comp_text,
+        hovertemplate="%{y}<br>Compost & other applications: <b>%{customdata}</b><extra></extra>",
+    ))
+    a = d[hi]
+    if len(a):
+        a = a.iloc[0]
+        comp = "compost/other not reported" if pd.isna(a.comp_share) else f"+ {a.comp_share:.0%} compost & other"
+        bar_end = a.agr_share + (0 if pd.isna(a.comp_share) else a.comp_share)
+        if model_soil and bar_end < model_soil + 0.01:
+            bar_end = model_soil  # start the label right of the dashed line, not across it
+        fig.add_annotation(
+            y=labels[int(a.name)], x=bar_end,
+            text=f"<b>{a.country}: {a.agr_share:.0%} agricultural</b> {comp}",
+            showarrow=False, xanchor="left", xshift=8, font=dict(size=13),
+        )
+    if model_soil:
+        fig.add_vline(x=model_soil, line=dict(color="#555555", width=1.5, dash="dash"))
+        fig.add_annotation(x=model_soil, y=1.0, yref="paper", yanchor="bottom", xanchor="left",
+                           xshift=4, showarrow=False, font=dict(size=12),
+                           text=f"Empa model, EU {year}: {model_soil:.0%} of sludge → soil")
+    fig.update_layout(
+        barmode="stack", height=140 + 22 * len(d), bargap=0.3,
+        margin=dict(l=10, r=10, t=30, b=10), hovermode="closest",
+        legend=dict(orientation="h", yanchor="bottom", y=1.0, x=0, traceorder="normal"),
+    )
+    fig.update_yaxes(autorange="reversed", ticks="")
+    fig.update_xaxes(range=[0, 1.02], dtick=0.2, tickformat=".0%", gridcolor="rgba(128,128,128,0.2)",
+                     title_text="Share of sewage sludge disposed of (urban treatment plants)")
+    st.plotly_chart(fig, width="stretch")
+
+    old = d[d.year < d.year.max() - 4]
+    st.caption(
+        "Dark = spread directly on agricultural land; light = compost and other applications "
+        "(some of this also ends up on soil, e.g. landscaping). The rest is landfilled, "
+        "incinerated or other. Each country's latest year with data is shown"
+        + (f"; for {', '.join(f'{r.country} ({r.year})' for r in old.itertuples())} that is "
+           "more than 4 years old" if len(old) else "")
+        + ". Light bar missing = 0% or not reported (hover to see which). "
+        "Dashed line = the model's mean share of sewage sludge going to soil for the selected year "
+        "(model years end in 2020; most Eurostat values are from 2022–2024). The model has one soil "
+        "category, so compare the line with dark + light together. " + SLUDGE_CITATION
+    )
+    with st.expander("Table: sewage sludge disposal by country"):
+        t = d[["country", "year", "SLD", "SLD_AGR", "SLD_COMP", "agr_share", "comp_share"]].copy()
+        t[["agr_share", "comp_share"]] = (t[["agr_share", "comp_share"]] * 100).round(1)
+        st.dataframe(
+            t.rename(columns={"SLD": "disposed, total (thousand t)",
+                              "SLD_AGR": "agricultural use (thousand t)",
+                              "SLD_COMP": "compost & other (thousand t)",
+                              "agr_share": "agricultural (%)", "comp_share": "compost & other (%)"}),
+            hide_index=True, width="stretch",
+        )
 
 
 def fmt_t(x: float) -> str:
@@ -236,6 +379,8 @@ def page_flows() -> None:
         "Each panel has its own y-axis unless you tick the box. "
         + ("No sludge-treated-soil flow exists in the Ag dataset. " if material == "Ag" else "")
     )
+
+    sludge_chart(fates, links)
 
     with st.expander("Waste-system destinations (landfill, incineration, recycling, export)"):
         st.plotly_chart(

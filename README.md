@@ -2,6 +2,8 @@
 
 **Live demo: <https://evaschin.github.io/nano-gap-map/dashboard/>**
 
+**Demo video (1:47): <https://youtu.be/C789nzB9DBo>**
+
 **Where engineered nanomaterials go in Europe, and whether anyone actually measures them there.**
 (Working title during the hackathon: *Nano Blind Spot*.)
 

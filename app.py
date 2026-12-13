@@ -1,0 +1,427 @@
+"""Nano Blind Spot: where do engineered nanomaterials go in Europe, and does anyone measure them?
+
+Run with:  streamlit run app.py
+"""
+
+from pathlib import Path
+
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
+from plotly.subplots import make_subplots
+
+import nano_data as nd
+
+st.set_page_config(page_title="Nano Blind Spot", page_icon="🔬", layout="wide")
+
+# Colours (validated reference palette; emphasis approach: grey pipeline,
+# orange = environment, blue = still inside products).
+GREY_NODE, GREY_LINK = "#a8a8a8", "rgba(150,150,150,0.30)"
+ENV_NODE, ENV_LINK = "#f47230", "rgba(244,114,48,0.60)"
+STOCK_NODE, STOCK_LINK = "#257de0", "rgba(37,125,224,0.35)"
+SERIES = "#257de0"
+BAND = "rgba(37,125,224,0.18)"
+
+MEASUREMENT_FILE = Path(__file__).parent / "data" / "measurement_gap.csv"
+DATA_CITATION = (
+    "Data: Rajkovic S., Bornhöft N.A., van der Weijden R., Nowack B., Adam V. (2020). "
+    "*Dynamic probabilistic material flow analysis of engineered nanomaterials in European "
+    "waste treatment systems.* Waste Management 113:118–131. Raw results: Zenodo "
+    "[10.5281/zenodo.3458969](https://doi.org/10.5281/zenodo.3458969) (CC BY-SA 4.0)."
+)
+
+
+# ------------------------------------------------------------------ cached data
+@st.cache_data
+def get_links(material: str, year: int) -> pd.DataFrame:
+    return nd.sankey_links(material, year)
+
+
+@st.cache_data
+def get_fates(material: str) -> pd.DataFrame:
+    return nd.fates_with_uncertainty(material)
+
+
+def fmt_t(x: float) -> str:
+    """Human-readable tonnes."""
+    if x >= 100:
+        return f"{x:,.0f} t"
+    if x >= 1:
+        return f"{x:,.1f} t"
+    return f"{x:,.2g} t"
+
+
+# ------------------------------------------------------------------ sidebar
+st.sidebar.title("🔬 Nano Blind Spot")
+page = st.sidebar.radio("Page", ["Where it goes", "Measured?", "About the data"])
+material = st.sidebar.selectbox(
+    "Nanomaterial", nd.MATERIALS, format_func=lambda m: nd.MATERIAL_NAMES[m], index=2
+)
+year = st.sidebar.slider("Year", min_value=2000, max_value=2020, value=2020)
+st.sidebar.caption("Europe (EU), model years 2000–2020. Units: tonnes per year.")
+
+st.warning(
+    "**These are model predictions, not measurements – which is exactly the point.**",
+    icon="⚠️",
+)
+
+
+# ------------------------------------------------------------------ page 1
+def page_flows() -> None:
+    st.title(f"Where does {nd.MATERIAL_NAMES[material]} go? ({year})")
+
+    links = get_links(material, year)
+    fates = get_fates(material)
+    fy = fates[fates.year == year].set_index("fate")
+
+    produced = links.loc[links.source == "Production", "value"].sum()
+    env = fy.reindex(nd.ENV_COMPARTMENTS)["mean"].fillna(0).sum()
+    stock = links.loc[links.target == nd.IN_USE_STOCK, "value"].sum()
+
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Produced in / imported to Europe", fmt_t(produced))
+    c2.metric(
+        "Released straight into the environment",
+        fmt_t(env),
+        help="Surface water + natural & urban soil + sludge-treated soil + subsurface + air.",
+    )
+    c3.metric(
+        "Stays inside products this year",
+        fmt_t(stock),
+        help="Added to the in-use stock: it will be released in later years.",
+    )
+    st.caption(
+        f"{env / produced:.0%} of this year's production goes directly into air, water or soil; "
+        f"{stock / produced:.0%} piles up in products still in use (released later)."
+    )
+
+    # ---- Sankey
+    st.subheader("Flow from production to final destination")
+    present = set(links.source) | set(links.target)
+    nodes = [s for s in nd.STAGES if s in present] + [s for s in nd.SINK_ORDER if s in present]
+    idx = {n: i for i, n in enumerate(nodes)}
+
+    # Fixed positions: x = column of the stage; y = stacked by size within each column.
+    size = {n: max(links.loc[links.target == n, "value"].sum(),
+                   links.loc[links.source == n, "value"].sum()) for n in nodes}
+    col_of = {n: nd.STAGE_COLUMN.get(n, 1.0) for n in nodes}
+    node_x, node_y = [], []
+    for n in nodes:
+        same_col = [m for m in nodes if col_of[m] == col_of[n]]
+        total = sum(size[m] for m in same_col) or 1
+        before = sum(size[m] for m in same_col[: same_col.index(n)])
+        gap = 0.04 * (len(same_col) - 1)
+        frac = (before + size[n] / 2) / total
+        node_x.append(min(max(col_of[n], 0.001), 0.999))
+        node_y.append(min(max(0.01 + frac * (0.98 - gap) + gap * same_col.index(n) / max(len(same_col) - 1, 1), 0.001), 0.999))
+
+    def node_color(n):
+        if n in nd.ENV_COMPARTMENTS:
+            return ENV_NODE
+        if n == nd.IN_USE_STOCK:
+            return STOCK_NODE
+        return GREY_NODE
+
+    def link_color(t):
+        if t in nd.ENV_COMPARTMENTS:
+            return ENV_LINK
+        if t == nd.IN_USE_STOCK:
+            return STOCK_LINK
+        return GREY_LINK
+
+    # Hover text for final destinations includes the Q25-Q75 range.
+    node_hover = []
+    for n in nodes:
+        if n in fy.index and "Q25" in fy.columns:
+            r = fy.loc[n]
+            node_hover.append(
+                f"mean {fmt_t(r['mean'])}<br>Q25–Q75: {fmt_t(r['Q25'])} – {fmt_t(r['Q75'])}"
+            )
+        else:
+            node_hover.append("")
+
+    fig = go.Figure(
+        go.Sankey(
+            arrangement="snap",
+            valueformat=",.1f",
+            valuesuffix=" t",
+            node=dict(
+                label=nodes,
+                x=node_x,
+                y=node_y,
+                color=[node_color(n) for n in nodes],
+                pad=14,
+                thickness=14,
+                line=dict(width=0),
+                customdata=node_hover,
+                hovertemplate="<b>%{label}</b><br>total %{value}<br>%{customdata}<extra></extra>",
+            ),
+            link=dict(
+                source=[idx[s] for s in links.source],
+                target=[idx[t] for t in links.target],
+                value=links.value,
+                color=[link_color(t) for t in links.target],
+                hovertemplate="%{source.label} → %{target.label}<br><b>%{value}</b><extra></extra>",
+            ),
+        )
+    )
+    fig.update_layout(height=620, margin=dict(l=10, r=10, t=10, b=10), font=dict(size=12))
+    st.plotly_chart(fig, width="stretch")
+    st.caption(
+        "Orange = environmental compartments. Blue = added to products still in use. "
+        "Grey = production and waste/wastewater systems. Mean values of the probabilistic model; "
+        "hover a destination for its Q25–Q75 range. ~150 model nodes are grouped into these stages "
+        "(see README)."
+    )
+
+    # ---- Over time
+    st.subheader("How much reaches each environmental compartment over time")
+    left, right = st.columns([2, 1])
+    mode = left.radio(
+        "Show", ["Per year", "Cumulative since 2000"], horizontal=True, label_visibility="collapsed"
+    )
+    shared = right.checkbox("Same y-axis for all panels", value=False)
+
+    f = fates.copy()
+    if mode.startswith("Cumulative"):
+        f = f.sort_values("year")
+        for c in ("mean", "Q25", "Q75"):
+            if c in f.columns:
+                f[c] = f.groupby("fate")[c].cumsum()
+
+    def small_multiples(fate_list, total_label):
+        panels = fate_list + [total_label]
+        fig = make_subplots(
+            rows=2, cols=3, subplot_titles=panels, shared_xaxes=True,
+            shared_yaxes="all" if shared else False,
+            vertical_spacing=0.14, horizontal_spacing=0.07,
+        )
+        total = (
+            f[f.fate.isin(fate_list)].groupby("year", as_index=False)[["mean", "Q25", "Q75"]].sum()
+        )
+        for i, name in enumerate(panels):
+            r, c = i // 3 + 1, i % 3 + 1
+            d = total if name == total_label else f[f.fate == name]
+            num = ["year"] + [c for c in ("mean", "Q25", "Q75") if c in d.columns]
+            d = d[num].set_index("year").reindex(nd.YEARS, fill_value=0.0).reset_index()
+            if "Q25" in d.columns:
+                fig.add_trace(go.Scatter(x=d.year, y=d.Q75, mode="lines", line=dict(width=0),
+                                         hoverinfo="skip", showlegend=False), r, c)
+                fig.add_trace(go.Scatter(x=d.year, y=d.Q25, mode="lines", line=dict(width=0),
+                                         fill="tonexty", fillcolor=BAND, showlegend=False,
+                                         customdata=d.Q75,
+                                         hovertemplate="%{x}: Q25–Q75 %{y:,.1f} – %{customdata:,.1f} t<extra></extra>"),
+                              r, c)
+            fig.add_trace(go.Scatter(x=d.year, y=d["mean"], mode="lines",
+                                     line=dict(color=SERIES, width=2), showlegend=False,
+                                     hovertemplate="%{x}: mean %{y:,.1f} t<extra></extra>"), r, c)
+        fig.update_yaxes(rangemode="tozero", gridcolor="rgba(128,128,128,0.15)", ticksuffix=" t")
+        fig.update_xaxes(gridcolor="rgba(128,128,128,0.15)", showticklabels=True)
+        fig.update_layout(height=520, margin=dict(l=10, r=10, t=40, b=10), hovermode="closest")
+        return fig
+
+    st.plotly_chart(
+        small_multiples(nd.ENV_COMPARTMENTS, "All five combined"), width="stretch"
+    )
+    st.caption(
+        "Line = mean, shaded band = 25th–75th percentile of the model's simulations. "
+        "The distributions are skewed, so the mean can sit near or above the 75th percentile. "
+        "Bands for grouped categories are sums of per-flow percentiles (an approximation). "
+        "Each panel has its own y-axis unless you tick the box. "
+        + ("No sludge-treated-soil flow exists in the Ag dataset. " if material == "Ag" else "")
+    )
+
+    with st.expander("Waste-system destinations (landfill, incineration, recycling, export)"):
+        st.plotly_chart(
+            small_multiples(nd.TECH_SINKS, "All five combined "), width="stretch"
+        )
+        st.caption(
+            "“Eliminated” means the model counts the material as no longer present as a "
+            "nanomaterial (dissolved, chemically transformed or burned)."
+        )
+
+    with st.expander(f"Table: all destinations in {year}"):
+        t = fy.reindex([x for x in nd.FATES if x in fy.index]).reset_index()
+        t.insert(1, "type", t.fate.map(lambda x: "environment" if x in nd.ENV_COMPARTMENTS else "waste system"))
+        st.dataframe(
+            t.rename(columns={"fate": "destination", "mean": "mean (t)", "Q25": "Q25 (t)", "Q75": "Q75 (t)"})
+            .drop(columns="year").round(2),
+            hide_index=True, width="stretch",
+        )
+
+
+# ------------------------------------------------------------------ page 2
+# measurement_status values in data/measurement_gap.csv -> label shown (icon + text).
+STATUS_LABEL = {
+    "routine": "✅ routinely monitored",
+    "research_only": "🔬 research studies only",
+    "no_method": "❌ no working method",
+}
+STATUS_COLOR = {"routine": "#0aac23", "research_only": "#fbb315", "no_method": "#dc3c3d"}
+
+# How the compartments in measurement_gap.csv map onto the model's categories.
+# Value: (list of model destinations to add up, or "wastewater" for the amount
+# entering the wastewater system, or None if the model has no such compartment).
+COMPARTMENT_TO_MODEL = {
+    "surface water": ["Surface water"],
+    "soil (incl. sludge-treated)": ["Natural & urban soil", "Sludge-treated soil"],
+    "air": ["Air"],
+    "wastewater & sewage sludge": "wastewater",
+    "sediment": None,
+}
+MODEL_NOTE = {
+    "surface water": "model: surface water",
+    "soil (incl. sludge-treated)": "model: natural & urban soil + sludge-treated soil",
+    "air": "model: air",
+    "wastewater & sewage sludge": "model: everything entering wastewater (passes through, not a final sink)",
+    "sediment": "not in this model (it stops at surface water)",
+}
+
+
+@st.cache_data
+def predicted_amounts(year: int) -> pd.DataFrame:
+    """material, compartment, predicted, pred_Q25, pred_Q75 for the CSV's compartments."""
+    rows = []
+    for m in nd.MATERIALS:
+        f = get_fates(m)
+        f = f[f.year == year].set_index("fate")
+        links = get_links(m, year)
+        for comp, target in COMPARTMENT_TO_MODEL.items():
+            if target is None:
+                rows.append(dict(material=m, compartment=comp))
+            elif target == "wastewater":
+                v = links.loc[links.target == "Wastewater", "value"].sum()
+                rows.append(dict(material=m, compartment=comp, predicted=v))
+            else:
+                sub = f.reindex(target).fillna(0)
+                rows.append(dict(material=m, compartment=comp, predicted=sub["mean"].sum(),
+                                 pred_Q25=sub["Q25"].sum(), pred_Q75=sub["Q75"].sum()))
+    return pd.DataFrame(rows)
+
+
+def page_measured() -> None:
+    st.title("Predicted vs. routinely measured")
+    st.write(
+        "Left: how much the model says reaches each compartment. Right: whether anyone "
+        "**routinely monitors** that nanomaterial there, from our literature search."
+    )
+
+    if not MEASUREMENT_FILE.exists():
+        st.error("data/measurement_gap.csv not found.")
+        return
+
+    df = pd.read_csv(MEASUREMENT_FILE)
+    df.columns = [c.strip().lower() for c in df.columns]
+    df["material"] = df["material"].str.strip()
+    df["compartment"] = df["compartment"].str.strip().str.lower()
+    df["measurement_status"] = df["measurement_status"].str.strip().str.lower()
+    df = df.merge(predicted_amounts(year), on=["material", "compartment"], how="left")
+    df["status_label"] = df["measurement_status"].map(STATUS_LABEL).fillna(df["measurement_status"])
+
+    # Headline numbers
+    n_routine = (df.measurement_status == "routine").sum()
+    unmonitored = df.loc[df.measurement_status != "routine"]
+    final_sinks = unmonitored[unmonitored.compartment != "wastewater & sewage sludge"]
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Material × compartment pairs routinely monitored", f"{n_routine} of {len(df)}")
+    c2.metric("…with no working method at all", f"{(df.measurement_status == 'no_method').sum()}")
+    c3.metric(
+        f"Unmonitored release to water, soil & air ({year})",
+        fmt_t(final_sinks["predicted"].fillna(0).sum()),
+        help="Sum over all four materials of surface water + soil + air, for pairs not routinely "
+             "monitored. Wastewater is excluded because it is a pathway, not a final destination; "
+             "subsurface and sediment are not in the table.",
+    )
+
+    # Grid: compartments x materials
+    st.subheader("Is it measured? (all materials)")
+    order = list(COMPARTMENT_TO_MODEL)
+    grid = (
+        df.pivot_table(index="compartment", columns="material", values="status_label", aggfunc="first")
+        .reindex(index=[c for c in order if c in set(df.compartment)] +
+                 sorted(set(df.compartment) - set(order)))
+        .reindex(columns=[m for m in nd.MATERIALS if m in set(df.material)])
+    )
+    st.dataframe(grid.fillna("–"), width="stretch")
+
+    # Bar chart for the selected material
+    st.subheader(f"{nd.MATERIAL_NAMES[material]} in {year}: predicted amount vs. monitoring status")
+    dm = df[df.material == material].copy()
+    dm["order"] = dm.compartment.map({c: i for i, c in enumerate(order)})
+    dm = dm.sort_values("order", ascending=False)
+    has_pred = dm.predicted.notna()
+    fig = go.Figure(go.Bar(
+        x=dm.predicted.fillna(0),
+        y=[c + " (pathway)" if c == "wastewater & sewage sludge" else c for c in dm.compartment],
+        orientation="h",
+        marker=dict(color=[STATUS_COLOR.get(s, GREY_NODE) for s in dm.measurement_status],
+                    opacity=[0.45 if c == "wastewater & sewage sludge" else 1.0 for c in dm.compartment]),
+        text=[f"{fmt_t(v)}  ·  {lab}" if ok else f"no model value  ·  {lab}"
+              for v, lab, ok in zip(dm.predicted.fillna(0), dm.status_label, has_pred)],
+        textposition="outside",
+        cliponaxis=False,
+        customdata=[MODEL_NOTE.get(c, "") for c in dm.compartment],
+        hovertemplate="%{y}: %{x:,.1f} t/yr<br>%{customdata}<extra></extra>",
+        error_x=dict(
+            type="data", symmetric=False,
+            array=(dm.pred_Q75 - dm.predicted).clip(lower=0).fillna(0),
+            arrayminus=(dm.predicted - dm.pred_Q25).clip(lower=0).fillna(0),
+            color="rgba(128,128,128,0.8)", thickness=1.2, width=4,
+        ),
+    ))
+    xmax = float((dm[["predicted", "pred_Q75"]].max(axis=1)).max() or 1)
+    fig.update_layout(
+        height=110 + 55 * len(dm), margin=dict(l=10, r=10, t=10, b=10),
+        xaxis=dict(title="tonnes per year (model mean; whiskers Q25–Q75)",
+                   range=[0, xmax * 1.9], gridcolor="rgba(128,128,128,0.15)"),
+    )
+    st.plotly_chart(fig, width="stretch")
+    st.caption(
+        "Model mapping: " + "; ".join(f"**{k}** → {v}" for k, v in MODEL_NOTE.items()) + "."
+    )
+
+    # Evidence table
+    st.subheader(f"Evidence for {nd.MATERIAL_NAMES[material]}")
+    cols = ["compartment", "status_label", "confidence", "best_method", "main_obstacle", "evidence", "source"]
+    st.dataframe(
+        dm.sort_values("order")[[c for c in cols if c in dm.columns]],
+        hide_index=True, width="stretch",
+        column_config={
+            "status_label": "status",
+            "source": st.column_config.LinkColumn("source"),
+        },
+    )
+    st.caption(
+        "Status, method and obstacle come from our own literature search (data/measurement_gap.csv); "
+        "“confidence” is how sure we are of that assessment. Absence of evidence in our search is not "
+        "proof that nobody measures it."
+    )
+
+
+# ------------------------------------------------------------------ page 3
+def page_about() -> None:
+    st.title("About the data")
+    st.markdown(
+        f"""
+{DATA_CITATION}
+
+**What the model is.** Empa's *dynamic probabilistic material flow analysis* estimates, year by
+year, how much of each engineered nanomaterial is produced in Europe, put into products,
+released during use and disposal, and where it ends up. Every input is a probability
+distribution; the model is run many times, giving a mean and percentiles for each flow.
+
+**What this app does with it.** The raw files list 171–244 flows between ~150 model nodes per
+material. This app groups those nodes into {len(nd.STAGES)} stages and sorts every end point into
+one of {len(nd.FATES)} destinations. In-use stock = what goes into products minus what leaves them
+that year. Nothing is re-modelled: all numbers come from the published files.
+
+**What it is not.** These are estimates from a model, not measured concentrations.
+Units are not stated in the Zenodo files; we label them tonnes per year, as in the paper.
+"""
+    )
+    st.caption("Stage grouping rules: see nano_data.py → stage_of() and fate_of().")
+
+
+{"Where it goes": page_flows, "Measured?": page_measured, "About the data": page_about}[page]()
+st.divider()
+st.caption(DATA_CITATION)

@@ -85,6 +85,23 @@ STAGES = [
 ]
 STAGE_ORDER = {name: i for i, name in enumerate(STAGES)}
 
+# Fixed Sankey columns (0 = left, 1 = right) so flows always read left to right.
+STAGE_COLUMN = {
+    "Production": 0.0,
+    "Manufacturing": 0.12,
+    "Products (use & end of life)": 0.25,
+    "Wastewater": 0.38,
+    "Solid waste collection & sorting": 0.31,
+    "Sewer network": 0.5,
+    "No sewer connection": 0.5,
+    "Wastewater treatment plant": 0.62,
+    "On-site (septic) treatment": 0.62,
+    "Sewage sludge": 0.74,
+    "Waste incineration": 0.86,
+}
+# Top-to-bottom order of the final destinations (right-hand column).
+SINK_ORDER = ["Still inside products (in-use stock)"] + ENV_COMPARTMENTS + TECH_SINKS
+
 
 def stage_of(node: str) -> str:
     """Map an intermediate model node to a Sankey stage."""

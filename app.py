@@ -723,6 +723,90 @@ def detection_chart() -> None:
         )
 
 
+SIZE_FILE = Path(__file__).parent / "data" / "size_detection_limits.csv"
+SIZE_ORDER = ["Ag", "TiO2", "ZnO", "CNT"]
+SIZE_SETUPS = [("best", "best lab setup"), ("standard", "standard instrument")]
+INVISIBLE, INVISIBLE_SOME, DETECTABLE = "#555555", "#b0b0b0", "rgba(37,125,224,0.18)"
+
+
+def parse_size(v) -> tuple[float, float] | None:
+    """'21-80' -> (21, 80); '3.5' -> (3.5, 3.5); empty -> None."""
+    s = str(v).strip()
+    if s in ("", "nan", "None"):
+        return None
+    lo, _, hi = s.replace("–", "-").partition("-")
+    return float(lo), float(hi or lo)
+
+
+def size_chart() -> None:
+    """'The size blind spot': part of the 0-100 nm range below the method's smallest detectable size."""
+    st.subheader("The size blind spot")
+    if not SIZE_FILE.exists():
+        st.info("data/size_detection_limits.csv not found.")
+        return
+    d = pd.read_csv(SIZE_FILE).set_index("material")
+
+    shown = set()  # legend entry once per kind
+    fig = go.Figure()
+
+    def add(kind, y, x, base, text="", hover=""):
+        name = {"track": "detectable (0–100 nm range)", "invisible": "invisible to the method",
+                "some": "invisible to some standard instruments", "nodata": "no data"}[kind]
+        color = {"track": DETECTABLE, "invisible": INVISIBLE, "some": INVISIBLE_SOME,
+                 "nodata": "rgba(0,0,0,0)"}[kind]
+        fig.add_trace(go.Bar(
+            x=[x], base=[base], y=[[y[0]], [y[1]]], orientation="h", marker_color=color,
+            name=name, legendgroup=kind, showlegend=kind not in shown and kind != "nodata",
+            text=[text], textposition="inside" if kind in ("track", "nodata") else "outside",
+            insidetextanchor="middle", cliponaxis=False,
+            textfont=dict(color="#666666") if kind in ("track", "nodata") else None,
+            hovertemplate=hover + "<extra></extra>" if hover else None,
+            hoverinfo=None if hover else "skip",
+        ))
+        shown.add(kind)
+
+    for m in SIZE_ORDER:
+        for key, label in SIZE_SETUPS:
+            y = (m, label)
+            size = parse_size(d.loc[m, f"min_detectable_size_nm_{key}"]) if m in d.index else None
+            if size is None:
+                why = " – this method measures metals, not carbon" if m == "CNT" else ""
+                add("nodata", y, 100, 0, text=f"<i>no data found{why}</i>")
+                continue
+            lo, hi = size
+            setup = d.loc[m, "setup_best"] if key == "best" else "standard single-particle ICP-MS"
+            add("track", y, 100, 0, hover=f"{m}, {label}: detectable above {hi:g} nm")
+            if hi > lo:
+                add("invisible", y, lo, 0, hover=f"{m}, {label}: invisible below {lo:g} nm")
+                add("some", y, hi - lo, lo, text=f"{lo:g}–{hi:g} nm",
+                    hover=f"{m}, {label}: smallest detectable size {lo:g}–{hi:g} nm, "
+                          f"depending on instrument<br>{setup}")
+            else:
+                add("invisible", y, lo, 0, text=f"{lo:g} nm",
+                    hover=f"{m}, {label}: invisible below {lo:g} nm<br>{setup}")
+
+    fig.update_layout(
+        barmode="overlay", height=150 + 46 * len(SIZE_ORDER) * len(SIZE_SETUPS),
+        margin=dict(l=10, r=10, t=10, b=10), bargap=0.3,
+        legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0, xanchor="left", traceorder="normal"),
+        xaxis=dict(range=[0, 100.5], dtick=10, ticksuffix=" nm", gridcolor="rgba(128,128,128,0.2)",
+                   title_text="particle size – the nanomaterial range is under 100 nm (EU definition)"),
+        yaxis=dict(autorange="reversed"),
+    )
+    st.plotly_chart(fig, width="stretch")
+    st.caption(
+        "Single-particle ICP-MS is the best current method for metal nanoparticles. Particles "
+        "smaller than these sizes are invisible to it, and standard instruments miss a large part "
+        "of the nano range."
+    )
+    with st.expander("Sources for this chart"):
+        st.dataframe(
+            d.reset_index(), hide_index=True, width="stretch",
+            column_config={"source_best": st.column_config.LinkColumn("source_best"),
+                           "source_standard": st.column_config.LinkColumn("source_standard")},
+        )
+
+
 def page_measured() -> None:
     st.title("Predicted vs. routinely measured")
     st.write(
@@ -805,6 +889,7 @@ def page_measured() -> None:
     )
 
     detection_chart()
+    size_chart()
 
     # Evidence table
     st.subheader(f"Evidence for {nd.MATERIAL_NAMES[material]}")

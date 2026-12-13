@@ -51,6 +51,10 @@ predictions are right.** This app puts both facts on one screen.
    band declared to France's nano registry for 2024 and the declared product and article
    categories. TiO₂ 1,000–10,000 t, ZnO 100–1,000 t, CNT 1–10 t, silver 1–10 kg (declared only as
    a laboratory chemical).
+8. **The size blind spot** (Measured? page): on the 0–100 nm nanomaterial range, the part below
+   the smallest particle size single-particle ICP-MS can detect, for the best lab setup (Ag
+   3.5 nm, TiO₂ 12.1 nm) and a standard instrument (21–80 nm). Rows without data are left empty
+   and marked "no data found" (CNT: the method measures metals, not carbon).
 
 Example (nano-TiO₂, 2020, model means): about **107,600 t** entered the European system,
 about **44,900 t (42%)** went directly into air, surface water or soil, and about **36,200 t**
@@ -143,6 +147,10 @@ and we don't claim to.
   unchanged. The app looks up the four materials by CAS number (TiO₂ 13463-67-7, Ag 7440-22-4,
   ZnO 1314-13-2, CNT 308068-56-6) and shows the standard REACH product (PC) and article (AC)
   categories, translated to their standard English names.
+- **Smallest detectable particle sizes:** `data/size_detection_limits.csv`. Best lab setup
+  (high-sensitivity sector-field ICP-MS, dry aerosol; Ag 3.5 nm, TiO₂ 12.1 nm):
+  <https://scite.ai/authors/genevieve-knapp-k0Gba>. Standard instrument (21–80 nm, TiO₂ and
+  ZnO): <https://serc.carleton.edu/resources/57500.html>.
 
 ## How it works
 
@@ -208,6 +216,8 @@ The app opens at http://localhost:8501.
   use, so uses are listed in no particular order (not "main" uses). Free-text use entries
   (code 0, e.g. "Cosmetique", "Non connu") are left out; cosmetics still appear for TiO₂ and ZnO
   through the standard code PC39.
+- **Size blind spot chart:** Best-case sizes come from specialist lab setups, not routine
+  monitoring; values are from individual studies.
 
 ## Pre-existing code
 

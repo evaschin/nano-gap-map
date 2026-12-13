@@ -73,6 +73,14 @@ Hackathon rule: declare which AI tools were used and how.
   box per material (tonnage band + declared product/article categories, translated to standard
   English REACH names) to the first page, plus README source and limitation notes.
 
+### Sun 13 Dec 2026, about 13:30–13:40 Berlin time
+
+- Eva supplied the content of `data/size_detection_limits.csv` (smallest particle sizes
+  single-particle ICP-MS can detect, with sources). Claude Code created the file, added the
+  "The size blind spot" chart to the Measured? page (0–100 nm bars, invisible part shaded for
+  best lab setup and standard instrument, empty "no data found" rows), updated the README and
+  ran the checks.
+
 Human decisions (Eva): project idea and scope, choice of dataset, and review of the monitoring
 assessment in `data/measurement_gap.csv` and the detection-limit comparison in
 `data/detection_vs_predicted.csv` (both compiled with Claude chat).

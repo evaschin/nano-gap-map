@@ -345,26 +345,23 @@
 <!-- ======================================================= 4 -->
 <section class="tab" id="sec-help">
   <h2>What would help</h2>
-  <p class="intro">These are our own suggestions, based on the gaps shown above.</p>
+  <p class="intro" id="helpIntro"></p>
   <div class="steps">
     <div class="card step"><span class="num">1</span>
       <p class="chart-title">Measure where it collects</p>
       <p id="help1"></p></div>
     <div class="card step"><span class="num">2</span>
       <p class="chart-title">Check the model against reality</p>
-      <p>The model has been public since 2019. A small field campaign in one country that spreads a lot of sludge on
-        fields could test its main prediction: that sludge-treated soil is where most nano-TiO₂ released to the
-        environment ends up.</p></div>
+      <p id="help2"></p></div>
     <div class="card step"><span class="num">3</span>
       <p class="chart-title">Better declarations</p>
-      <p>France's register shows how much is declared, but ANSES found most characterisation data in the declarations
-        unusable, and imported products may be missing. Without usable declarations, it's hard to know what to look for.</p></div>
+      <p id="help3"></p></div>
     <div class="card step"><span class="num">4</span>
       <p class="chart-title">Keep the gap visible</p>
       <p>This dashboard is a first, rough version. It can be updated once routine measurements exist, and the
         approach could be used for other materials and regions.</p></div>
   </div>
-  <div class="takeaway">A first step would be to measure nano-TiO₂ in sewage sludge, where the model says most of the TiO₂ in wastewater collects.</div>
+  <div class="takeaway" id="t4"></div>
 </section>
 
 <!-- ======================================================= 5 -->
@@ -869,14 +866,68 @@ function size() {
     annotations: ann }), CFG);
 }
 
+// ------------------------------------------------------------ section 4: suggestions for the selected material
+function inflowShare(m, y, target, sources) {
+  // share of what flows into `target` that comes from the given source nodes (model, selected year)
+  const s = D.model[m].years[y].sankey, t = s.nodes.indexOf(target);
+  const into = s.links.filter(l => l[1] === t), tot = sum(into.map(l => l[2]));
+  return tot ? sum(into.filter(l => sources.includes(s.nodes[l[0]])).map(l => l[2])) / tot : 0;
+}
+function section4() {
+  const m = state.m, y = state.y, L = lab(m), Y = D.model[m].years[y];
+  const nano = m === "Ag" ? "nanosilver" : m === "CNT" ? "carbon nanotubes" : `nano-${L}`;
+  const top = D.env.reduce((a, f) => cumShare(m, y, f) > cumShare(m, y, a) ? f : a);
+  const topS = pct(cumShare(m, y, top));
+  $("helpIntro").textContent = `Our own suggestions for ${name(m).replace(/^./, c => c.toLowerCase())}, based on the gaps shown above. ` +
+    "Pick another material at the top to see its version.";
+  let h1, t4;
+  if (m === "TiO2") {
+    h1 = `Sewage sludge is where most ${nano} in wastewater ends up: sewage plants hold back ${pct(Y.to_sludge || 0)} of it in the model (${y}). ` +
+      "Adding nano-specific measurements to existing sludge testing at a few treatment plants would give the first field data to compare with the model.";
+    t4 = `A first step would be to measure ${nano} in sewage sludge, where the model says most of the TiO₂ in wastewater collects.`;
+  } else if (m === "ZnO") {
+    const direct = inflowShare(m, y, "Surface water", ["Products (use & end of life)"]);
+    const F = fates(m), i = yi(y);
+    const elim = (F["Eliminated (dissolved/transformed/burned)"].mean[i] || 0) / (sum([...D.env, ...D.tech].map(f => F[f].mean[i] || 0)) || 1);
+    h1 = `Most zinc oxide doesn't stay a nanoparticle: the model counts ${pct(elim)} as dissolved, transformed or burned (${y}), and sewage ` +
+      `plants hold back ${(Y.to_sludge || 0) < 0.01 ? "almost none of it" : pct(Y.to_sludge)} in sludge, so sludge isn't the place to look. What remains goes mainly to ` +
+      `surface water (${pct(cumShare(m, y, "Surface water"))} of releases, 2000–${y}), and ${pct(direct)} of that comes straight from products in use, ` +
+      "for example sunscreen while swimming. Measuring nano-ZnO in bathing lakes and at beaches in summer would test this.";
+    t4 = `A first step would be to measure ${nano} in bathing waters in summer, where the model says much of it is released directly.`;
+  } else if (m === "Ag") {
+    const sewer = inflowShare(m, y, "Surface water", ["No sewer connection", "Sewer network"]);
+    const top3 = [...D.env].sort((a, b) => cumShare(m, y, b) - cumShare(m, y, a)).slice(0, 3)
+      .map(f => `${f.toLowerCase()} (${pct(cumShare(m, y, f))})`);
+    h1 = `Nanosilver has no single main destination: releases are split between ${top3[0]}, ${top3[1]} and ${top3[2]}, 2000–${y}. ` +
+      `Surface water is the easiest to sample, and ${pct(sewer)} of the nanosilver reaching it comes from homes without a sewer ` +
+      "connection and from leaking or overflowing sewers. Sampling streams below such places would give the first field data.";
+    t4 = `A first step would be to measure ${nano} in streams below sewer overflows and unconnected homes, where the model says most of its load to surface water comes from.`;
+  } else {
+    const fac = inflowShare(m, y, "Air", ["Production", "Manufacturing"]);
+    h1 = `Most carbon nanotubes stay inside products or go to waste collection. Of what is released, the largest part goes to air ` +
+      `(${pct(cumShare(m, y, "Air"))}, 2000–${y}), and ${pct(fac)} of that comes from production and manufacturing. Concentrations ` +
+      "are likely highest near factories that make or process them, so that's where current methods have the best chance of detecting anything.";
+    t4 = `A first step would be to measure ${nano} in the air around factories that make or process them, where the model says most of the CNT released to air comes from.`;
+  }
+  $("help1").textContent = h1;
+  $("help2").textContent = `The model has been public since 2019. A small field campaign could test its main prediction for ${nano}: ` +
+    `that ${top.toLowerCase()} takes the largest share (${topS}) of what is released to the environment.` +
+    (top === "Sludge-treated soil" ? " A country that spreads a lot of sludge on fields would be the place to start." : "");
+  const r = D.rnano[m];
+  $("help3").textContent = (r ? `France's register lists ${nano} at ${r.band} a year (2024)` +
+      (m === "Ag" ? `, declared only as a laboratory chemical, although nanosilver is sold in textiles. ` : `. `) : `France's register doesn't list ${nano}. `) +
+    "ANSES found most characterisation data in the declarations unusable, and imported products may be missing. " +
+    "Without usable declarations, it's hard to know what to look for.";
+  $("t4").textContent = t4;
+}
+
 // ------------------------------------------------------------ header facts
 function facts() {
   const m = "TiO2", y = 2020, Y = D.model[m].years[y];
   $("f1").textContent = fmtT(Y.produced); $("f1l").textContent = "of nano-TiO₂ entering Europe in 2020 (model estimate)";
   $("f2").textContent = pct(cumShare(m, y, "Sludge-treated soil"));
   $("f2l").textContent = "of the nano-TiO₂ released to the environment, 2000–2020, ends up in sludge-treated soil";
-  $("help1").textContent = `Sewage sludge is where most nano-TiO₂ from wastewater ends up (${pct(D.model.TiO2.years[2020].to_sludge)} in the model). ` +
-    "Adding nano-specific measurements to existing sludge testing at a few treatment plants would give the first field data to compare with the model.";
+
   const nR = D.gap.filter(r => r.measurement_status === "routine").length;
   $("f3").textContent = `${nR} of ${D.gap.length}`; $("f3l").textContent = "combinations of material and environment that we found to be routinely monitored";
 }
@@ -887,7 +938,7 @@ function visible(el) { return el.offsetParent !== null; }
 function renderVisible() {
   document.querySelectorAll("[data-render]").forEach(el => { if (visible(el)) RENDER[el.dataset.render](); });
 }
-function renderText() { section1Text(); rnanoBoxes(); section2Text(); sludgeText(); section3(); }
+function renderText() { section1Text(); rnanoBoxes(); section2Text(); sludgeText(); section3(); section4(); }
 function update() { renderText(); renderVisible(); }
 
 $("matSeg").innerHTML = D.materials.map(m => `<button data-m="${m}">${lab(m)}</button>`).join("");

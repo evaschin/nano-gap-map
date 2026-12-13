@@ -141,6 +141,9 @@ Hackathon rule: declare which AI tools were used and how.
   shows tonnes at each destination, uses shorter labels and column headings. Claude Code
   extracted all visible text and rewrote the phrases listed in the chat (slogans, rhetorical
   set-ups, colon punchlines, signposting, abstract wording); section 3 is now "Is it measured?".
+- Section 4 ("What would help") now follows the selected material: where to measure first, the
+  model's main prediction to test, and the R-Nano declaration, all computed from the data
+  (e.g. ZnO: bathing waters; CNT: air near factories; silver: streams below sewer overflows).
 
 Human decisions (Eva): project idea and scope, choice of dataset, and review of the monitoring
 assessment in `data/measurement_gap.csv` and the detection-limit comparison in

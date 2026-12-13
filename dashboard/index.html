@@ -120,6 +120,9 @@
 
   /* about */
   .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .cols3 > .card + .card { margin-top: 0; }
+  .cols3 p { font-size: 15px; }
   .about p, .about li { font-size: 15.5px; }
   .about h3 { margin-top: 30px; }
   .example { border-left: 5px solid var(--grey); margin-bottom: 18px; }
@@ -143,7 +146,7 @@
   sup { font-size: 11px; color: var(--muted); }
   footer { border-top: 1px solid var(--line); padding: 26px 0 50px; font-size: 13px; color: var(--muted); }
   @media (max-width: 860px) {
-    h1 { font-size: 38px; } .facts, .metrics, .howto, .cols2, .steps { grid-template-columns: 1fr; }
+    h1 { font-size: 38px; } .facts, .metrics, .howto, .cols2, .cols3, .steps { grid-template-columns: 1fr; }
     .boxes { grid-template-columns: 1fr 1fr; } .small-multiples { grid-template-columns: 1fr 1fr; }
   }
 </style>
@@ -221,7 +224,32 @@
         don't cover newer pollutants in sludge, naming pharmaceuticals and microplastics as examples<sup>9</sup>.</li>
       <li><b>No one can check the models.</b> Without field data, nobody knows whether the estimates are right, or
         would notice if concentrations rose.</li>
+      <li><b>What a widely used version would change.</b> Environment agencies, labs and funders could see which
+        material and which part of the environment gets the most (modelled) release but has no monitoring, and start
+        measuring there. Once measurements exist, the same view would show whether the models were right.</li>
     </ul>
+  </div>
+
+  <div class="cols3" style="margin-top:18px">
+    <div class="card">
+      <p class="chart-title">Who else works on this</p>
+      <p><b>Empa</b> (Switzerland) built the model used here: it estimates where nanomaterials go, it doesn't measure
+        them. The <b>EU Observatory for Nanomaterials</b> lists what is on the market, <b>France</b> runs a nano
+        register, and <b>NanoTrust</b>, Germany's <b>UBA</b> and analytical labs work on risk and detection methods.
+        <a href="#about">Details in tab 6</a>.</p>
+    </div>
+    <div class="card">
+      <p class="chart-title">What's missing</p>
+      <p>We found no public tool that puts the model's estimates next to whether anyone measures them, for each
+        material and part of the environment. The model results have been open since 2019, but only as raw data
+        files with about 5,000 rows.</p>
+    </div>
+    <div class="card">
+      <p class="chart-title">What this dashboard can't do (yet)</p>
+      <p>It measures nothing: every amount is a model estimate. It covers Europe as a whole (no countries or rivers),
+        and the model years end in 2020. The monitoring check is a one-hour search for four materials, not a
+        systematic review.</p>
+    </div>
   </div>
 
   <h3>The four materials</h3>
@@ -561,7 +589,8 @@
 <footer>
   <div class="wrap">Nanomaterials: modelled, not measured · built in 24 hours for the Blind Spot Hackathon, December 2026 ·
     flow data: Rajkovic et al. (2020), Zenodo 10.5281/zenodo.3458969 (CC BY-SA 4.0) ·
-    code: <a href="https://github.com/evaschin/nano-gap-map">github.com/evaschin/nano-gap-map</a></div>
+    code: <a href="https://github.com/evaschin/nano-gap-map">github.com/evaschin/nano-gap-map</a> ·
+    built with help from Claude Code and Claude (chat), see <a href="https://github.com/evaschin/nano-gap-map/blob/main/AI_USE.md">AI_USE.md</a></div>
 </footer>
 
 <script>
@@ -1206,3 +1235,6 @@ syncControls(); renderText(); showTab(location.hash.slice(1));
 </script>
 </body>
 </html>
+window.addEventListener("hashchange", () => {  // in-text links such as "Details in tab 6"
+  showTab(location.hash.slice(1)); window.scrollTo({ top: document.querySelector(".bar").offsetTop });
+});

@@ -112,6 +112,17 @@ Hackathon rule: declare which AI tools were used and how.
   numbers, shortened the R-Nano use lists (full lists under "Details & sources"), updated the
   README's tab references and screenshot, and re-ran the checks (every material × year).
 
+### Sun 13 Dec 2026, about 15:20–15:50 Berlin time
+
+- Eva asked to make the wording sound less like AI, add more context about the data and the
+  model, rework the visuals, and convert the app into an HTML file for further work. Claude Code
+  listed the AI-sounding phrases (slogans like "which is exactly the point", dash-contrast
+  punchlines, rhetorical chart titles, repeated "blind spot" catchphrase, symbols in prose,
+  overstatements) and rewrote them in plain language. It wrote `make_dashboard_data.py` (exports
+  all numbers to `dashboard/data.js`) and `dashboard/index.html` (new layout, four tabs including
+  "About the data and the model", same charts in Plotly.js), and tested every tab × material ×
+  year in a headless browser (336 runs, no errors).
+
 Human decisions (Eva): project idea and scope, choice of dataset, and review of the monitoring
 assessment in `data/measurement_gap.csv` and the detection-limit comparison in
 `data/detection_vs_predicted.csv` (both compiled with Claude chat).

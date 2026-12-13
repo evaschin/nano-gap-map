@@ -25,10 +25,13 @@ that tests whether the predictions are right.** This app puts both facts on one 
 
 ## What the app shows
 
-The app tells the story in three tabs, each with one main chart, a one-line takeaway, and the
-details, caveats and sources in expandable sections: **How does it get in?** (items 6–7),
-**Where does it end up?** (items 1, 2, 5) and **Can anyone measure it?** (items 3, 4, 8).
-The sidebar picks the material and year.
+The main version is a single-page **HTML dashboard** (`dashboard/index.html`): open it in any
+browser, no installation needed. It tells the story in four tabs, each with one main chart, a
+one-line takeaway, and details and sources in expandable sections: **How does it get in?**
+(items 6–7), **Where does it end up?** (items 1, 2, 5), **Can anyone measure it?** (items 3, 4, 8)
+and **About the data and the model** (what the model is, what it can't tell us, all sources).
+Buttons at the top pick the material and year. The earlier Streamlit version (`app.py`) shows
+the same data and still runs.
 
 1. **Where it goes:** a Sankey diagram from production → manufacturing → products → wastewater /
    waste systems → final destinations (surface water, soil, sludge-treated soil, subsurface, air,
@@ -179,13 +182,22 @@ and we don't claim to.
   - sorts every end point into 10 destinations (`fate_of()`)
   - computes in-use stock as "what enters the products stage minus what leaves it that year"
   - checks that every stage balances (inflow = outflow) for all materials and years
-- `app.py` is the Streamlit interface (Plotly charts).
+- `make_dashboard_data.py` exports every number the HTML dashboard needs into
+  `dashboard/data.js` (run `python make_dashboard_data.py` after changing any data file).
+- `dashboard/index.html` is the dashboard: layout, text and chart code (Plotly.js).
+  `dashboard/plotly.min.js` is an unchanged copy of Plotly.js 4.1.1 (MIT licence), so the
+  page works offline.
+- `app.py` is the earlier Streamlit version (Plotly charts).
 - `make_sludge_csv.py` unpacks the Eurostat download with Python's `gzip` module and writes
   `data/eurostat_sludge.csv` (run `python make_sludge_csv.py` to rebuild it).
 - The "Means and Std for flow charts" files are included but not used. They are an aggregated
   version of the same results.
 
 ## Run it locally (Windows)
+
+**HTML dashboard:** double-click `dashboard/index.html`, or open it in any browser.
+
+**Streamlit version / rebuilding the data:**
 
 ```powershell
 python -m venv .venv
@@ -242,6 +254,8 @@ The app opens at http://localhost:8501.
 ## Pre-existing code
 
 None. All code was written during the hackathon. The data files are third-party (see above).
+`dashboard/plotly.min.js` is the unchanged Plotly.js library (MIT licence, © Plotly, Inc.),
+copied from the plotly Python package so the dashboard works offline.
 
 ## AI tools used
 

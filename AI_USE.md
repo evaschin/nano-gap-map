@@ -168,6 +168,12 @@ Hackathon rule: declare which AI tools were used and how.
   dashboard in Microsoft Edge (Playwright), with a drawn cursor and captions added to the page
   during recording; ffmpeg joined picture and voice.
 
+### Sun 13 Dec 2026, about 18:20 Berlin time: README update
+
+- Claude Code (repo session) brought the README in line with the redesigned dashboard: new
+  title, tab references, the sewage sludge rules in "Why it matters", a list of the background
+  sources cited in tabs 1 and 5, and an updated "AI tools used" line.
+
 Human decisions (Eva): project idea and scope, choice of dataset, and review of the monitoring
 assessment in `data/measurement_gap.csv` and the detection-limit comparison in
 `data/detection_vs_predicted.csv` (both compiled with Claude chat).

@@ -1,8 +1,9 @@
-# Nano Blind Spot
+# Nanomaterials in Europe's environment: modelled, not measured
 
 **Live demo: <https://evaschin.github.io/nano-gap-map/dashboard/>**
 
 **Where engineered nanomaterials go in Europe, and whether anyone actually measures them there.**
+(Working title during the hackathon: *Nano Blind Spot*.)
 
 ![The dashboard header: nearly half of the nano-TiO₂ released into Europe's environment ends up on fields, spread with sewage sludge](docs/screenshot.png)
 
@@ -78,7 +79,7 @@ about **44,900 t (42%)** ended up in the environment (air, surface water, soil, 
 about **36,200 t** was added to products still in use (to be released in later years). The two
 percentages in this README measure different things: 42% is the share of the 2020 inflow that
 reached the environment by any route; the 48% in item 5 is the share of *those environmental
-releases* that ended up in sludge-treated soil (2000–2020). In our assessment, **0 of 20**
+releases* that ended up in sludge-treated soil (2000–2020, tab 3). In our assessment, **0 of 20**
 material × compartment pairs are routinely monitored, and 7 have no working method at all.
 
 ## Why it matters
@@ -94,6 +95,10 @@ material × compartment pairs are routinely monitored, and 7 have no working met
   limits. Where no routine method exists, there is no measurement; we found no nano-specific
   environmental limits, and no routine field validation of these models. The topic stays
   invisible once the headlines stop.
+- **The sludge rules don't cover it:** the EU rules for sewage sludge on farmland (Directive
+  86/278/EEC) date from 1986 and set limits for heavy metals, not for nanomaterials. The
+  Commission's 2023 evaluation (SWD(2023) 158) found they don't cover newer pollutants in sludge,
+  naming pharmaceuticals and microplastics as examples.
 - **Risk needs exposure:** Without measurements, nobody can assess the risk, because risk needs
   both how toxic something is and how much is actually there. We're missing the second half.
 
@@ -184,6 +189,17 @@ and I don't claim to.
   Westerhoff P (2014). *Nanoparticle size detection limits by single particle ICP-MS for 40
   elements.* Environ Sci Technol 48(17):10291–10300. <https://doi.org/10.1021/es502422v>
 
+- **Background sources** (tab 1 references and material cards, plus tab 5): Royal Society & Royal
+  Academy of Engineering (2004), *Nanoscience and nanotechnologies: opportunities and
+  uncertainties*; Benn & Westerhoff (2008), Environ Sci Technol, doi:10.1021/es7032718; Kaegi et
+  al. (2008), Environ Pollut 156:233–239, doi:10.1016/j.envpol.2008.08.004; Kim et al. (2010),
+  Environ Sci Technol 44:7509–7514, doi:10.1021/es101565j; Kiser et al. (2009),
+  doi:10.1021/es901102n; Westerhoff et al. (2011), doi:10.1039/C1EM10017C; Dahm et al. (2012),
+  doi:10.1093/annhyg/mer110; Nowack et al. (2015), Environ Sci: Nano
+  2:421–428, doi:10.1039/C5EN00100E; Gondikas et al. (2014), doi:10.1021/es405596y; EFSA (2021) on
+  E171; Commission Regulation (EU) 2022/63; Commission Regulation (EU) 2018/1881; Sewage Sludge
+  Directive 86/278/EEC; Commission evaluation SWD(2023) 158. Links are in the dashboard.
+
 **Licence of the data files:** `data/measurement_gap.csv`, `data/detection_vs_predicted.csv` and
 `data/size_detection_limits.csv` are shared under **CC BY 4.0**. Data derived from the Empa model
 (Zenodo) stays under **CC BY-SA 4.0**, as required by its licence.
@@ -233,8 +249,8 @@ The app opens at http://localhost:8501.
 - **Our grouping** of model nodes into stages and destinations is our own choice (see
   `nano_data.py`). "Eliminated" means the model counts the material as no longer present as a
   nanomaterial (dissolved, transformed or burned).
-- **Sediment** is not in this model; it ends at surface water. **Wastewater** in the third
-  tab is a pathway (all material entering wastewater), not a final destination.
+- **Sediment** is not in this model; it ends at surface water. **Wastewater** in tab 4
+  ("Is it measured?") is a pathway (all material entering wastewater), not a final destination.
 - **Data quirks we found:** the silver (Ag) files contain no flow to sludge-treated soil, which we
   show as-is. The ZnO files contain one row twice (sewer overflow → surface water); we count it
   once, which matches the dataset's own flow-chart file.
@@ -272,9 +288,10 @@ copied from the plotly Python package so the dashboard works offline.
 
 ## AI tools used
 
-- **Claude Code (Claude Opus 5.5)** in VS Code: inspected the CSV structure, wrote `nano_data.py`
-  and `app.py`, ran automated checks (every material × year) and screenshots, fixed bugs,
-  and drafted this README. All numbers quoted here were produced by running the code on the data.
+- **Claude Code (Claude Opus 5.5)** in VS Code: inspected the CSV structure, wrote `nano_data.py`,
+  `app.py`, `make_dashboard_data.py`, `make_sludge_csv.py`, the HTML dashboard and the demo-video recording scripts, ran automated
+  checks (every tab × material × year) and screenshots, fixed bugs, set up the GitHub repo, and
+  drafted this README. All numbers quoted here were produced by running the code on the data.
 - **Claude (chat, claude.ai):** narrowing the idea, finding the data sources (Empa/Zenodo, EUON,
   R-Nano, Danish EPA, Eurostat), researching and compiling `data/measurement_gap.csv` and
   `data/detection_vs_predicted.csv` with sources, planning the schedule, and step-by-step help

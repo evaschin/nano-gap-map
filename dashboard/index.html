@@ -390,17 +390,6 @@
     search for monitoring programmes and field studies, and sorted it into one of three groups: routinely monitored,
     research studies only, or no working detection method found. This is a first screening, not a systematic review.</p>
 
-  <div class="card" style="margin-bottom:18px;border-left:5px solid var(--warn)">
-    <p class="chart-title">How this table was made, and what it can't show</p>
-    <ul style="margin:6px 0 0;padding-left:20px;font-size:15px">
-      <li>About one hour of searching, done with Claude (chat) and checked by Eva. No database search, no search protocol, no second reviewer.</li>
-      <li id="srcCount"></li>
-      <li>"Research studies only" means we found at least one study, sometimes only in the lab or on spiked samples (for example river water with added sunscreen), not field monitoring.</li>
-      <li>"Routinely monitored" would need a regular national or EU programme. We looked for these and found none, but finding nothing doesn't prove nothing exists.</li>
-      <li>It matches what reviews say: a 2015 review found that modelled concentrations couldn't yet be checked against measurements (Nowack et al. 2015, see tab 1), and the Danish EPA report used in the detection-limit chart below shows the same gap for carbon nanotubes.</li>
-    </ul>
-  </div>
-
   <div class="metrics" style="grid-template-columns: 1.3fr 1fr 1fr; align-items: stretch">
     <div class="metric crit"><div class="hero" id="h0"></div><div class="l">combinations where we found routine monitoring</div></div>
     <div class="metric"><div class="v" id="h1"></div><div class="l">combinations where we found no working detection method</div></div>
@@ -413,6 +402,17 @@
     <p class="source">Our quick search (data/measurement_gap.csv). Hover over a status to see the main obstacle;
       the evidence and source for each combination are in the table further down.</p>
   </div>
+  <details style="border-left:5px solid var(--warn)">
+    <summary>How this table was made, and what it can't show</summary>
+    <div class="body">
+      <ul style="margin:0;padding-left:20px;font-size:15px">
+        <li id="srcCount"></li>
+        <li>"Research studies only" means we found at least one study, sometimes only in the lab or on spiked samples (for example river water with added sunscreen), not field monitoring.</li>
+        <li>"Routinely monitored" would need a regular national or EU programme. We looked for these and found none, but finding nothing doesn't prove nothing exists.</li>
+        <li>It matches what reviews say: a 2015 review found that modelled concentrations couldn't yet be checked against measurements (Nowack et al. 2015, see tab 1), and the Danish EPA report used in the detection-limit chart below shows the same gap for carbon nanotubes.</li>
+      </ul>
+    </div>
+  </details>
   <div class="takeaway" id="t3"></div>
 
   <details>

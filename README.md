@@ -31,6 +31,10 @@ predictions are right.** This app puts both facts on one screen.
 3. **Measured?:** the model's predicted amounts next to our literature assessment of whether
    each material is monitored in each compartment, with the best available method, the main
    obstacle and a source.
+4. **Can anyone even see it?** (on the Measured? page): for carbon nanotubes, the predicted
+   concentration next to the best published detection limit, on a log scale. In sludge-treated
+   soil the detection limit is about **10,000,000×** higher than the predicted concentration; in
+   air about **1,000×**. These predictions come from a **Denmark** model, not the EU model above.
 
 Example (nano-TiO₂, 2020, model means): about **107,600 t** entered the European system,
 about **44,900 t (42%)** went directly into air, surface water or soil, and about **36,200 t**
@@ -89,6 +93,10 @@ and we don't claim to.
   Any data derived from them in this app is shared under the same licence.
 - **Monitoring status:** `data/measurement_gap.csv`, our own assessment from a literature search.
   Each row lists method, obstacle, evidence and a source link.
+- **Detection limits vs. predicted concentrations:** `data/detection_vs_predicted.csv`.
+  Predicted concentrations: Gottschalk et al., report for the Danish EPA (2015),
+  [annex 2](https://www2.mst.dk/Udgiv/publications/2015/01/978-87-93283-60-2_annex2.pdf)
+  (median values; Tables 28–29). Detection limits: the papers linked in the file.
 
 ## How it works
 
@@ -132,6 +140,10 @@ The app opens at http://localhost:8501.
 - **Monitoring table:** 20 rows from a time-boxed search. It is not a systematic review, and
   absence of evidence in our search is not proof that nobody measures it. Covers only these four
   materials.
+- **"Can anyone even see it?" chart:** only two rows, both carbon nanotubes. The predicted
+  concentrations come from a **Danish** model (Denmark, not the EU), so they are not directly
+  comparable with the EU tonnages elsewhere in the app. Gap factors are rounded to an order of
+  magnitude. On a log scale, bar length depends on where the axis starts; compare where bars end.
 
 ## Pre-existing code
 

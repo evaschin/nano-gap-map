@@ -32,5 +32,13 @@ Hackathon rule: declare which AI tools were used and how.
   responds. It changed the commit email to Eva's GitHub noreply address (author dates and file
   contents unchanged), then created this public repo and pushed, after Eva gave the go-ahead.
 
+### Sun 13 Dec 2026, about 12:40–12:50 Berlin time
+
+- Eva supplied the content of `data/detection_vs_predicted.csv` (Danish-model predictions and
+  detection limits for CNT, with sources and gap factors). Claude Code created the file, checked
+  the unit conversion and gap factors, added the "Can anyone even see it?" log-scale chart to the
+  Measured? page with a note that the predictions come from a Denmark model, re-ran all checks
+  and screenshots, and updated the README.
+
 Human decisions (Eva): project idea and scope, choice of dataset, the monitoring assessment in
-`data/measurement_gap.csv`.
+`data/measurement_gap.csv`, the detection-limit comparison in `data/detection_vs_predicted.csv`.

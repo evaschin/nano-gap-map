@@ -3,6 +3,7 @@
 Run with:  streamlit run app.py
 """
 
+import math
 from pathlib import Path
 
 import pandas as pd
@@ -23,6 +24,11 @@ SERIES = "#257de0"
 BAND = "rgba(37,125,224,0.18)"
 
 MEASUREMENT_FILE = Path(__file__).parent / "data" / "measurement_gap.csv"
+DETECTION_FILE = Path(__file__).parent / "data" / "detection_vs_predicted.csv"
+DETECTION_NOTE = (
+    "Predicted values in this chart come from a **Denmark** model (Gottschalk et al. for the "
+    "Danish EPA, 2015), **not** the Empa EU model used elsewhere in this app."
+)
 DATA_CITATION = (
     "Data: Rajkovic S., Bornhöft N.A., van der Weijden R., Nowack B., Adam V. (2020). "
     "*Dynamic probabilistic material flow analysis of engineered nanomaterials in European "
@@ -299,6 +305,89 @@ def predicted_amounts(year: int) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def sci(x: float) -> str:
+    """1.6e9 -> '1.6×10⁹'; small/medium numbers stay plain."""
+    if 0.001 <= abs(x) < 100000:
+        return f"{x:,.3g}"
+    exp = math.floor(math.log10(abs(x)))
+    sup = str(exp).translate(str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"))
+    return f"{x / 10**exp:.3g}×10{sup}"
+
+
+def detection_chart() -> None:
+    """'Can anyone even see it?': predicted concentration vs. detection limit, log scale."""
+    st.subheader("Can anyone even see it?")
+    if not DETECTION_FILE.exists():
+        st.info("data/detection_vs_predicted.csv not found.")
+        return
+    d = pd.read_csv(DETECTION_FILE)
+    st.markdown(
+        "Predicted environmental concentration next to the lowest concentration the best "
+        "published method can detect. Log scale: each grid line is 10× more."
+    )
+    st.warning(DETECTION_NOTE, icon="ℹ️")
+
+    titles = [
+        f"{r.material} in {r.compartment} ({r.predicted_unit}): detection limit ≈ "
+        f"<b>{r.gap_factor_approx:,.0f}×</b> higher than predicted"
+        for r in d.itertuples()
+    ]
+    fig = make_subplots(rows=len(d), cols=1, subplot_titles=titles, vertical_spacing=0.32)
+    for i, r in enumerate(d.itertuples(), start=1):
+        ranged = r.detection_limit_high > r.detection_limit_low
+        dl_label = (f"{sci(r.detection_limit_low)}–{sci(r.detection_limit_high)} {r.detection_unit}"
+                    if ranged else f"{sci(r.detection_limit_low)} {r.detection_unit}")
+        labels = ["Detection limit<br>(best method)", "Predicted<br>(Denmark model)"]
+        # Detection limit: label inside the bar, whisker to the upper end of the reported range.
+        fig.add_trace(go.Bar(
+            x=[r.detection_limit_low], y=[labels[0]], orientation="h",
+            marker_color="#666666",
+            text=[dl_label], textposition="inside", insidetextanchor="end",
+            insidetextfont=dict(color="#ffffff"),
+            error_x=dict(type="data", symmetric=False,
+                         array=[r.detection_limit_high - r.detection_limit_low], arrayminus=[0],
+                         visible=bool(ranged), color="#666666", thickness=1.2, width=5),
+            customdata=[r.detection_method],
+            hovertemplate="%{y}: %{x:,.3g}<br>%{customdata}<extra></extra>",
+            showlegend=False,
+        ), row=i, col=1)
+        # Predicted value: short bar, label outside.
+        fig.add_trace(go.Bar(
+            x=[r.predicted_value], y=[labels[1]], orientation="h",
+            marker_color=SERIES,
+            text=[f"{sci(r.predicted_value)} {r.predicted_unit}"], textposition="outside",
+            cliponaxis=False,
+            customdata=[r.predicted_note],
+            hovertemplate="%{y}: %{x:,.3g}<br>%{customdata}<extra></extra>",
+            showlegend=False,
+        ), row=i, col=1)
+        fig.update_yaxes(categoryorder="array", categoryarray=labels, row=i, col=1)
+        lo = min(r.predicted_value, r.detection_limit_low)
+        hi = max(r.predicted_value, r.detection_limit_high)
+        fig.update_xaxes(type="log", row=i, col=1,
+                         range=[math.floor(math.log10(lo)) - 1, math.ceil(math.log10(hi)) + 1.5],
+                         title_text=r.detection_unit, gridcolor="rgba(128,128,128,0.2)",
+                         dtick=1, exponentformat="power")
+    fig.update_annotations(font_size=13, xanchor="left", x=0)
+    fig.update_layout(height=170 + 190 * len(d), margin=dict(l=10, r=10, t=40, b=10), bargap=0.35,
+                      barmode="overlay")
+    st.plotly_chart(fig, width="stretch")
+    st.caption(
+        DETECTION_NOTE + " Gap factor = detection limit ÷ predicted value, rounded to an order of "
+        "magnitude. Whisker on the detection bar = range of reported detection limits. "
+        "Bars on a log scale start at the left edge of the axis, so compare where they end."
+    )
+    with st.expander("Sources for this chart"):
+        st.dataframe(
+            d[["material", "compartment", "predicted_value", "predicted_unit", "predicted_note",
+               "predicted_source", "detection_limit_low", "detection_limit_high",
+               "detection_unit", "detection_method", "detection_source", "gap_factor_approx"]],
+            hide_index=True, width="stretch",
+            column_config={"predicted_source": st.column_config.LinkColumn("predicted_source"),
+                           "detection_source": st.column_config.LinkColumn("detection_source")},
+        )
+
+
 def page_measured() -> None:
     st.title("Predicted vs. routinely measured")
     st.write(
@@ -379,6 +468,8 @@ def page_measured() -> None:
     st.caption(
         "Model mapping: " + "; ".join(f"**{k}** → {v}" for k, v in MODEL_NOTE.items()) + "."
     )
+
+    detection_chart()
 
     # Evidence table
     st.subheader(f"Evidence for {nd.MATERIAL_NAMES[material]}")

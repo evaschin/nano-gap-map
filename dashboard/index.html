@@ -25,7 +25,9 @@
   .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: 12.5px; color: #b9bcbf; margin: 0 0 14px; }
   h1 { font-size: 52px; line-height: 1.05; margin: 0 0 18px; letter-spacing: -.02em; }
   h1 span { color: var(--env); }
-  .lead { font-size: 21px; line-height: 1.5; max-width: 780px; margin: 0 0 34px; color: #e7e6e2; }
+  .lead { font-size: 25px; line-height: 1.4; max-width: 860px; margin: 0 0 14px; color: #fff; }
+  .lead b { font-weight: 650; }
+  .sublead { font-size: 17px; line-height: 1.55; max-width: 780px; margin: 0 0 34px; color: #c9cbce; }
   .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
   .fact { border-top: 3px solid #4a4f55; padding-top: 14px; }
   .fact.env { border-color: var(--env); }
@@ -120,11 +122,17 @@
   .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .about p, .about li { font-size: 15.5px; }
   .about h3 { margin-top: 30px; }
+  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .steps .card + .card { margin-top: 0; }
+  .step { position: relative; padding-left: 74px; }
+  .step .num { position: absolute; left: 22px; top: 20px; width: 36px; height: 36px; line-height: 36px; text-align: center;
+               border-radius: 50%; background: var(--env); color: #fff; font-weight: 700; font-size: 17px; }
+  .step p { margin: 6px 0; }
   .pill { display: inline-block; background: #ecebe7; border-radius: 6px; padding: 1px 7px; font-size: 13px; }
 
   footer { border-top: 1px solid var(--line); padding: 26px 0 50px; font-size: 13px; color: var(--muted); }
   @media (max-width: 860px) {
-    h1 { font-size: 38px; } .facts, .metrics, .howto, .cols2 { grid-template-columns: 1fr; }
+    h1 { font-size: 38px; } .facts, .metrics, .howto, .cols2, .steps { grid-template-columns: 1fr; }
     .boxes { grid-template-columns: 1fr 1fr; } .small-multiples { grid-template-columns: 1fr 1fr; }
   }
 </style>
@@ -135,16 +143,18 @@
   <div class="wrap">
     <p class="kicker">Blind Spot Hackathon 2026 · theme: After the headlines</p>
     <h1>Nano <span>Blind Spot</span></h1>
-    <p class="lead">Engineered nanomaterials from sunscreen, paint, textiles and electronics end up in Europe's
-      water, soil and air. A published model estimates how much. We looked for measurements that check those
-      estimates and found almost none.</p>
+    <p class="lead"><b>Nearly half of the nano-TiO₂ released into Europe's environment ends up on fields, spread with
+      sewage sludge. We found no routine monitoring there.</b></p>
+    <p class="sublead">A published EU model estimates where engineered nanomaterials from sunscreen, paint and other
+      products end up. This dashboard follows nano-titanium dioxide (TiO₂), the one used in the largest amounts,
+      from the headlines to the field to the lab.</p>
     <div class="facts">
       <div class="fact"><b id="f1"></b><span id="f1l"></span></div>
       <div class="fact env"><b id="f2"></b><span id="f2l"></span></div>
       <div class="fact crit"><b id="f3"></b><span id="f3l"></span></div>
     </div>
     <p class="notice">The flows in this dashboard are model estimates, not measured values.
-      Section 4 explains where they come from.</p>
+      Section 5 explains where they come from.</p>
   </div>
 </header>
 
@@ -156,10 +166,11 @@
       <span class="hint">Material and year apply to every chart that depends on them.</span>
     </div>
     <nav class="tabs" id="tabs">
-      <a href="#get-in" data-tab="get-in"><span class="n">1</span>How does it get in?</a>
-      <a href="#end-up" data-tab="end-up"><span class="n">2</span>Where does it end up?</a>
-      <a href="#measure" data-tab="measure"><span class="n">3</span>Can anyone measure it?</a>
-      <a href="#about" data-tab="about"><span class="n">4</span>About the data and the model</a>
+      <a href="#get-in" data-tab="get-in"><span class="n">1</span>After the headlines</a>
+      <a href="#end-up" data-tab="end-up"><span class="n">2</span>Down the drain</a>
+      <a href="#measure" data-tab="measure"><span class="n">3</span>Can anyone see it?</a>
+      <a href="#help" data-tab="help"><span class="n">4</span>What would help</a>
+      <a href="#about" data-tab="about"><span class="n">5</span>About the data and the model</a>
     </nav>
   </div>
 </div>
@@ -168,10 +179,11 @@
 
 <!-- ======================================================= 1 -->
 <section class="tab" id="sec-get-in">
-  <h2>How does it get in?</h2>
-  <p class="intro">Nanomaterials are particles smaller than 100 nanometres. Titanium dioxide and zinc oxide are
-    used in sunscreen and paint, silver as an antibacterial in textiles, and carbon nanotubes in electronics and
-    plastics. They were widely discussed in the 2000s. Since then, public interest has dropped while their use kept growing.</p>
+  <h2>After the headlines</h2>
+  <p class="intro">Nanomaterials are particles smaller than 100 nanometres. Nano-titanium dioxide (TiO₂) is used in
+    sunscreen, paint, plastics and cosmetics, in larger amounts than any other nanomaterial here. Nanomaterials were
+    widely discussed in the 2000s. Since then, public interest has dropped while their use kept growing.
+    Zinc oxide, silver and carbon nanotubes follow the same pattern in smaller amounts (grey lines).</p>
 
   <div class="card">
     <p class="chart-title">After the headlines: search interest and modelled amounts, 2004–2020</p>
@@ -202,7 +214,7 @@
 
 <!-- ======================================================= 2 -->
 <section class="tab" id="sec-end-up">
-  <h2>Where does it end up?</h2>
+  <h2>Down the drain</h2>
   <p class="intro" id="i2"></p>
 
   <div class="metrics">
@@ -216,9 +228,7 @@
       <span class="key" style="background:var(--env)"></span>environment
       <span class="key" style="background:var(--stock)"></span>still in products
       <span class="key" style="background:var(--grey)"></span>production, waste and wastewater systems.</div>
-    <div class="card"><b>Example: sunscreen.</b> TiO₂ and ZnO wash off in the shower and go down the drain.
-      The sewage plant keeps most of it in the sludge, and in many countries sludge is spread on farmland.
-      In the model this ends as <i>sludge-treated soil</i>.</div>
+    <div class="card"><b>Example: sunscreen.</b> <span id="sunscreen"></span></div>
   </div>
 
   <div class="card">
@@ -264,10 +274,11 @@
 
 <!-- ======================================================= 3 -->
 <section class="tab" id="sec-measure">
-  <h2>Can anyone measure it?</h2>
-  <p class="intro">For each material and each part of the environment, we searched the published literature for
-    monitoring. Each combination falls into one of three groups: routinely monitored, measured only in research
-    studies, or no working detection method found.</p>
+  <h2>Can anyone see it?</h2>
+  <p class="intro">If nearly half of the nano-TiO₂ ends up on fields, someone would need to measure it there. For each
+    material and each part of the environment, we searched the published literature for monitoring. Each combination
+    falls into one of three groups: routinely monitored, measured only in research studies, or no working detection
+    method found.</p>
 
   <div class="metrics" style="grid-template-columns: 1.3fr 1fr 1fr; align-items: stretch">
     <div class="metric crit"><div class="hero" id="h0"></div><div class="l">combinations of material and compartment that are routinely monitored</div></div>
@@ -329,6 +340,32 @@
 </section>
 
 <!-- ======================================================= 4 -->
+<section class="tab" id="sec-help">
+  <h2>What would help</h2>
+  <p class="intro">Our suggestions, based on the gaps shown in the sections before. They are our own conclusions,
+    not taken from a source.</p>
+  <div class="steps">
+    <div class="card step"><span class="num">1</span>
+      <p class="chart-title">Measure where it collects</p>
+      <p id="help1"></p></div>
+    <div class="card step"><span class="num">2</span>
+      <p class="chart-title">Check the model against reality</p>
+      <p>The model has been public since 2019. A small field campaign in one country that spreads a lot of sludge on
+        fields could test its main prediction: that sludge-treated soil is where most nano-TiO₂ released to the
+        environment ends up.</p></div>
+    <div class="card step"><span class="num">3</span>
+      <p class="chart-title">Better declarations</p>
+      <p>France's register shows how much is declared, but ANSES found most characterisation data in the declarations
+        unusable, and imported products may be missing. Usable registers are a precondition for knowing what to look for.</p></div>
+    <div class="card step"><span class="num">4</span>
+      <p class="chart-title">Keep the gap visible</p>
+      <p>This dashboard is a first, rough version. It can be updated as soon as any routine measurements exist, and the
+        same approach works for other materials and regions.</p></div>
+  </div>
+  <div class="takeaway">The simplest first step: measure nano-TiO₂ in sewage sludge, where the model says most of it collects.</div>
+</section>
+
+<!-- ======================================================= 5 -->
 <section class="tab about" id="sec-about">
   <h2>About the data and the model</h2>
   <p class="intro">Almost every number about amounts in this dashboard comes from one published model. This section
@@ -491,10 +528,15 @@ function headlines() {
     annotations: ann }), CFG);
 }
 function section1Text() {
-  const t0 = D.trends[2004], t1 = D.trends[2020];
-  const g = D.materials.map(m => D.model[m].inflow[yi(2020)] / D.model[m].inflow[yi(2004)]);
+  const t0 = D.trends[2004], t1 = D.trends[2020], inf = D.model[state.m].inflow;
+  const g = inf[yi(2020)] / inf[yi(2004)];
   $("t1").textContent = `Since 2004, Google searches for "nanotechnology" have fallen by ${pct(1 - t1 / t0)}. ` +
-    `Over the same years, the modelled amount of each material entering Europe grew ${Math.round(Math.min(...g))} to ${Math.round(Math.max(...g))} times.`;
+    `Over the same years, the amount of nano-${lab(state.m)} entering Europe grew about ${Math.round(g)} times, to ${fmtT(inf[yi(2020)])} a year (model estimate).`;
+}
+function cumShare(m, y, f) {
+  const i = yi(y), F = fates(m), c = k => sum(F[k].mean.slice(0, i + 1));
+  const tot = sum(D.env.map(c));
+  return tot > 0 ? c(f) / tot : 0;
 }
 function rnanoBoxes() {
   const short = (a) => a.slice(0, 3).join("; ") + (a.length > 3 ? ` <span class="more">+ ${a.length - 3} more</span>` : "");
@@ -533,15 +575,19 @@ function sankey() {
 }
 function section2Text() {
   const Y = yr(), env = envIn(state.m, state.y), i = yi(state.y);
-  $("i2").textContent = `The diagram follows ${name(state.m)} through the economy in ${state.y}: from production, into products, ` +
+  $("i2").textContent = `The diagram follows ${name(state.m).replace(/^N/, "n")} through the economy in ${state.y}: from production, into products, ` +
     `through sewers and waste plants, to where the model says it ends up.`;
   $("sankeyTitle").textContent = `${name(state.m)}, ${state.y}: from production to final destination`;
   $("m1").textContent = fmtT(Y.produced); $("m2").textContent = fmtT(env); $("m3").textContent = fmtT(Y.stock);
   if (Y.produced > 0 && env > 0) {
-    const top = D.env.reduce((a, f) => (fates(state.m)[f].mean[i] || 0) > (fates(state.m)[a].mean[i] || 0) ? f : a);
-    $("t2").textContent = `In ${state.y}, the model puts ${pct(env / Y.produced)} of the ${lab(state.m)} entering Europe into the environment. The largest share goes to ${top.toLowerCase()}.`;
+    const top = D.env.reduce((a, f) => cumShare(state.m, state.y, f) > cumShare(state.m, state.y, a) ? f : a);
+    $("t2").textContent = `${pct(cumShare(state.m, state.y, top))} of the ${lab(state.m)} the model releases to the environment ` +
+      `(2000–${state.y}) ends up in ${top.toLowerCase()}` + (top === "Sludge-treated soil" ? ": on fields, spread with sewage sludge." : ".");
     $("t2").style.display = "";
   } else $("t2").style.display = "none";
+  $("sunscreen").textContent = `Nano-TiO₂ washes off in the shower and goes down the drain. In the model, the sewage plant ` +
+    `moves ${pct(D.model.TiO2.years[state.y].to_sludge || 0)} of the TiO₂ it receives into sewage sludge, and ` +
+    `${pct(D.model.TiO2.years[state.y].sludge_to_soil || 0)} of EU sludge goes to soil (${state.y}). That route ends as sludge-treated soil.`;
   $("agNote").textContent = state.m === "Ag" ? " The silver files contain no flow to sludge-treated soil." : "";
   // destinations table
   const rows = [...D.env, ...D.tech].map(f => {
@@ -664,8 +710,9 @@ function section3() {
   $("h1").textContent = nN;
   $("h2").textContent = fmtT(unmon);
   $("h2l").textContent = `released to water, soil and air in ${state.y} where we found no routine monitoring (all four materials)`;
-  $("t3").textContent = `In our search, none of the ${G.length} combinations is routinely monitored. ` +
-    `That means the model's estimates aren't being checked against field data.`;
+  const sel = G.find(g => g.material === state.m && g.compartment.startsWith("soil"));
+  $("t3").textContent = (sel ? `For nano-${lab(state.m)} in soil we found ${STATUS[sel.measurement_status].toLowerCase()}. ` : "") +
+    `Across all four materials, none of the ${G.length} combinations is routinely monitored, so the model's estimates aren't being checked against field data.`;
   if (nR) $("t3").textContent = `In our search, ${nR} of ${G.length} combinations are routinely monitored.`;
   // grid
   let h = `<table class="grid"><tr><th>Compartment</th>${D.materials.map(m => `<th>${lab(m)}</th>`).join("")}</tr>`;
@@ -776,7 +823,10 @@ function size() {
 function facts() {
   const m = "TiO2", y = 2020, Y = D.model[m].years[y];
   $("f1").textContent = fmtT(Y.produced); $("f1l").textContent = "of nano-TiO₂ entering Europe in 2020 (model estimate)";
-  $("f2").textContent = pct(envIn(m, y) / Y.produced); $("f2l").textContent = "of it ends up in water, soil or air";
+  $("f2").textContent = pct(cumShare(m, y, "Sludge-treated soil"));
+  $("f2l").textContent = "of the nano-TiO₂ released to the environment, 2000–2020, ends up in sludge-treated soil";
+  $("help1").textContent = `Sewage sludge is where most nano-TiO₂ from wastewater ends up (${pct(D.model.TiO2.years[2020].to_sludge)} in the model). ` +
+    "Adding nano-specific measurements to existing sludge testing at a few treatment plants would give the first field data to compare with the model.";
   const nR = D.gap.filter(r => r.measurement_status === "routine").length;
   $("f3").textContent = `${nR} of ${D.gap.length}`; $("f3l").textContent = "material–compartment combinations routinely monitored, in our search";
 }

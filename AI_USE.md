@@ -123,6 +123,15 @@ Hackathon rule: declare which AI tools were used and how.
   "About the data and the model", same charts in Plotly.js), and tested every tab × material ×
   year in a headless browser (336 runs, no errors).
 
+### Sun 13 Dec 2026, about 15:50–16:15 Berlin time
+
+- Storyline worked out in the chat: Claude Code proposed following nano-TiO₂ from headlines to
+  field to lab and offered four candidate key sentences; Eva chose the TiO₂ focus, the "What would
+  help" section with all four suggestions, and key sentence B ("Nearly half of the nano-TiO₂
+  released into Europe's environment ends up on fields…"). Claude Code built it into the
+  dashboard (new tab names, takeaways, section 4), added Eva's sentences to the README ("Why it
+  matters", "Why 24 h is enough"), and published `dashboard/` with GitHub Pages.
+
 Human decisions (Eva): project idea and scope, choice of dataset, and review of the monitoring
 assessment in `data/measurement_gap.csv` and the detection-limit comparison in
 `data/detection_vs_predicted.csv` (both compiled with Claude chat).

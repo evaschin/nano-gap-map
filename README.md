@@ -2,11 +2,11 @@
 
 **Where engineered nanomaterials go in Europe, and whether anyone actually measures them there.**
 
-![The "Can anyone measure it?" tab: 0 of 20 material × compartment pairs routinely monitored](docs/screenshot.png)
+![The dashboard header: nearly half of the nano-TiO₂ released into Europe's environment ends up on fields, spread with sewage sludge](docs/screenshot.png)
 
-A small Streamlit app built in 24 h for the Blind Spot Hackathon (theme: *After the headlines*).
+A small dashboard built in 24 h for the Blind Spot Hackathon (theme: *After the headlines*).
 
-> ⚠️ Everything in the flow charts is a **model prediction, not a measurement**. That is exactly the point.
+> ⚠️ All flow numbers are **model estimates, not measurements**. The dashboard shows where measurements are missing.
 
 ![status: hackathon prototype](https://img.shields.io/badge/status-hackathon%20prototype-orange)
 
@@ -26,10 +26,11 @@ that tests whether the predictions are right.** This app puts both facts on one 
 ## What the app shows
 
 The main version is a single-page **HTML dashboard** (`dashboard/index.html`): open it in any
-browser, no installation needed. It tells the story in four tabs, each with one main chart, a
-one-line takeaway, and details and sources in expandable sections: **How does it get in?**
-(items 6–7), **Where does it end up?** (items 1, 2, 5), **Can anyone measure it?** (items 3, 4, 8)
-and **About the data and the model** (what the model is, what it can't tell us, all sources).
+browser, no installation needed. It follows nano-TiO₂ through five tabs, each with one main
+chart or message, a one-line takeaway, and details and sources in expandable sections:
+**After the headlines** (items 6–7), **Down the drain** (items 1, 2, 5), **Can anyone see it?**
+(items 3, 4, 8), **What would help** (our four suggestions) and **About the data and the model**
+(what the model is, what it can't tell us, all sources).
 Buttons at the top pick the material and year. The earlier Streamlit version (`app.py`) shows
 the same data and still runs.
 
@@ -87,6 +88,11 @@ material × compartment pairs are routinely monitored, and 7 have no working met
   limits. Where no routine method exists, there is no measurement; we found no nano-specific
   environmental limits, and no routine field validation of these models. The topic stays
   invisible once the headlines stop.
+- **Risk needs exposure:** Without measurements, nobody can assess the risk, because risk needs
+  both how toxic something is and how much is actually there. We're missing the second half.
+
+Used widely, this tool would show regulators, monitoring agencies and labs where measurement is
+missing, so they know where to look first.
 
 ## Who else works on this
 
@@ -120,11 +126,12 @@ systematic review. "No field measurement found" means we didn't find one, not th
 
 ## Why 24 h is enough
 
-The models and data already exist and are open. The model results have been public since 2019.
+The models and data already exist. My work was combining them and showing the gap, not closing it.
+The model results have been open since 2019.
 What was missing is small and concrete: reading ~5,000 rows of raw model output, grouping ~150
 model nodes into something a person can read, and putting it next to a monitoring check. That
 fits in a day. Solving the monitoring gap itself (new methods, monitoring programmes) does not,
-and we don't claim to.
+and I don't claim to.
 
 ## Data sources
 

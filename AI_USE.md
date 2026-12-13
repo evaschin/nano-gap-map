@@ -132,6 +132,16 @@ Hackathon rule: declare which AI tools were used and how.
   dashboard (new tab names, takeaways, section 4), added Eva's sentences to the README ("Why it
   matters", "Why 24 h is enough"), and published `dashboard/` with GitHub Pages.
 
+### Sun 13 Dec 2026, about 16:15–16:30 Berlin time
+
+- Eva asked to fix the sunscreen example, change the look of the Sankey diagram, and do a second,
+  systematic pass on AI-sounding wording. Claude Code found that the old example was wrong for
+  ZnO (in the model almost no ZnO reaches sludge-treated soil) and replaced it with one example
+  per material, computed from the model. The Sankey now hides flows under 0.5% (with a toggle),
+  shows tonnes at each destination, uses shorter labels and column headings. Claude Code
+  extracted all visible text and rewrote the phrases listed in the chat (slogans, rhetorical
+  set-ups, colon punchlines, signposting, abstract wording); section 3 is now "Is it measured?".
+
 Human decisions (Eva): project idea and scope, choice of dataset, and review of the monitoring
 assessment in `data/measurement_gap.csv` and the detection-limit comparison in
 `data/detection_vs_predicted.csv` (both compiled with Claude chat).

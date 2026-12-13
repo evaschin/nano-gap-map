@@ -122,6 +122,9 @@
   .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .about p, .about li { font-size: 15.5px; }
   .about h3 { margin-top: 30px; }
+  .example { border-left: 5px solid var(--grey); margin-bottom: 18px; }
+  .sankey-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .small-toggle { font-size: 13.5px; color: var(--muted); }
   .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .steps .card + .card { margin-top: 0; }
   .step { position: relative; padding-left: 74px; }
@@ -146,15 +149,14 @@
     <p class="lead"><b>Nearly half of the nano-TiO₂ released into Europe's environment ends up on fields, spread with
       sewage sludge. We found no routine monitoring there.</b></p>
     <p class="sublead">A published EU model estimates where engineered nanomaterials from sunscreen, paint and other
-      products end up. This dashboard follows nano-titanium dioxide (TiO₂), the one used in the largest amounts,
-      from the headlines to the field to the lab.</p>
+      products end up. This dashboard looks at nano-titanium dioxide (TiO₂), the nanomaterial used in the largest
+      amounts, and compares the model with what is actually measured.</p>
     <div class="facts">
       <div class="fact"><b id="f1"></b><span id="f1l"></span></div>
       <div class="fact env"><b id="f2"></b><span id="f2l"></span></div>
       <div class="fact crit"><b id="f3"></b><span id="f3l"></span></div>
     </div>
-    <p class="notice">The flows in this dashboard are model estimates, not measured values.
-      Section 5 explains where they come from.</p>
+    <p class="notice">All amounts are model estimates, not measurements. Section 5 describes the model.</p>
   </div>
 </header>
 
@@ -163,12 +165,12 @@
     <div class="controls">
       <div><label>Material</label><span class="seg" id="matSeg"></span></div>
       <div><label for="year">Model year</label><input type="range" id="year" min="2000" max="2020" step="1" value="2020"><span id="yearOut">2020</span></div>
-      <span class="hint">Material and year apply to every chart that depends on them.</span>
+      <span class="hint">applies to all charts</span>
     </div>
     <nav class="tabs" id="tabs">
       <a href="#get-in" data-tab="get-in"><span class="n">1</span>After the headlines</a>
       <a href="#end-up" data-tab="end-up"><span class="n">2</span>Down the drain</a>
-      <a href="#measure" data-tab="measure"><span class="n">3</span>Can anyone see it?</a>
+      <a href="#measure" data-tab="measure"><span class="n">3</span>Is it measured?</a>
       <a href="#help" data-tab="help"><span class="n">4</span>What would help</a>
       <a href="#about" data-tab="about"><span class="n">5</span>About the data and the model</a>
     </nav>
@@ -219,23 +221,25 @@
 
   <div class="metrics">
     <div class="metric grey"><div class="v" id="m1"></div><div class="l">entering Europe (production and imports)</div></div>
-    <div class="metric env"><div class="v" id="m2"></div><div class="l">ends up in the environment, by any route</div></div>
-    <div class="metric stock"><div class="v" id="m3"></div><div class="l">added to products still in use (released later)</div></div>
+    <div class="metric env"><div class="v" id="m2"></div><div class="l">ends up in water, soil or air</div></div>
+    <div class="metric stock"><div class="v" id="m3"></div><div class="l">stays in products still in use (released in later years)</div></div>
   </div>
 
-  <div class="howto">
-    <div class="card"><b>How to read the diagram.</b> Read from left to right. The thicker a band, the more tonnes.
-      <span class="key" style="background:var(--env)"></span>environment
-      <span class="key" style="background:var(--stock)"></span>still in products
-      <span class="key" style="background:var(--grey)"></span>production, waste and wastewater systems.</div>
-    <div class="card"><b>Example: sunscreen.</b> <span id="sunscreen"></span></div>
-  </div>
+  <div class="example card"><p class="chart-title" id="exTitle"></p><p id="exText" style="margin:4px 0 0"></p></div>
 
-  <div class="card">
-    <p class="chart-title" id="sankeyTitle"></p>
-    <div id="ch-sankey" data-render="sankey" style="height:620px"></div>
-    <p class="source">Model means. Hover over a destination to see the 25th–75th percentile range. About 150 model
-      nodes are grouped into these stages (see section 4).</p>
+  <div class="card sankey-card">
+    <div class="sankey-head">
+      <p class="chart-title" id="sankeyTitle"></p>
+      <label class="small-toggle"><input type="checkbox" id="smallFlows"> show flows under 0.5%</label>
+    </div>
+    <p class="legend-row" style="margin:2px 0 4px">
+      <span><span class="key" style="background:var(--env)"></span>environment</span>
+      <span><span class="key" style="background:var(--stock)"></span>still in products</span>
+      <span><span class="key" style="background:#bdbdbd"></span>production, wastewater and waste</span>
+      <span>Read from left to right; the wider a band, the more tonnes.</span>
+    </p>
+    <div id="ch-sankey" data-render="sankey" style="height:660px"></div>
+    <p class="source" id="sankeyNote"></p>
   </div>
   <div class="takeaway" id="t2"></div>
 
@@ -274,11 +278,10 @@
 
 <!-- ======================================================= 3 -->
 <section class="tab" id="sec-measure">
-  <h2>Can anyone see it?</h2>
-  <p class="intro">If nearly half of the nano-TiO₂ ends up on fields, someone would need to measure it there. For each
-    material and each part of the environment, we searched the published literature for monitoring. Each combination
-    falls into one of three groups: routinely monitored, measured only in research studies, or no working detection
-    method found.</p>
+  <h2>Is it measured?</h2>
+  <p class="intro">We searched the published literature for monitoring of each material in each part of the
+    environment, and sorted every combination into one of three groups: routinely monitored, measured only in
+    research studies, or no working detection method found.</p>
 
   <div class="metrics" style="grid-template-columns: 1.3fr 1fr 1fr; align-items: stretch">
     <div class="metric crit"><div class="hero" id="h0"></div><div class="l">combinations of material and compartment that are routinely monitored</div></div>
@@ -342,8 +345,7 @@
 <!-- ======================================================= 4 -->
 <section class="tab" id="sec-help">
   <h2>What would help</h2>
-  <p class="intro">Our suggestions, based on the gaps shown in the sections before. They are our own conclusions,
-    not taken from a source.</p>
+  <p class="intro">These are our own suggestions, based on the gaps shown above.</p>
   <div class="steps">
     <div class="card step"><span class="num">1</span>
       <p class="chart-title">Measure where it collects</p>
@@ -356,20 +358,20 @@
     <div class="card step"><span class="num">3</span>
       <p class="chart-title">Better declarations</p>
       <p>France's register shows how much is declared, but ANSES found most characterisation data in the declarations
-        unusable, and imported products may be missing. Usable registers are a precondition for knowing what to look for.</p></div>
+        unusable, and imported products may be missing. Without usable declarations, it's hard to know what to look for.</p></div>
     <div class="card step"><span class="num">4</span>
       <p class="chart-title">Keep the gap visible</p>
-      <p>This dashboard is a first, rough version. It can be updated as soon as any routine measurements exist, and the
-        same approach works for other materials and regions.</p></div>
+      <p>This dashboard is a first, rough version. It can be updated once routine measurements exist, and the
+        approach could be used for other materials and regions.</p></div>
   </div>
-  <div class="takeaway">The simplest first step: measure nano-TiO₂ in sewage sludge, where the model says most of it collects.</div>
+  <div class="takeaway">A first step would be to measure nano-TiO₂ in sewage sludge, where the model says most of the TiO₂ in wastewater collects.</div>
 </section>
 
 <!-- ======================================================= 5 -->
 <section class="tab about" id="sec-about">
   <h2>About the data and the model</h2>
-  <p class="intro">Almost every number about amounts in this dashboard comes from one published model. This section
-    explains what that model is, what it can and can't tell us, and which other data we added.</p>
+  <p class="intro">Almost all amounts in this dashboard come from one published model. Here is what it does,
+    what it leaves out, and which other data we used.</p>
 
   <div class="cols2">
     <div class="card">
@@ -379,8 +381,8 @@
         <i>Dynamic probabilistic material flow analysis of engineered nanomaterials in European waste treatment
         systems</i>, Waste Management 113:118–131.</p>
       <p>For each year from 2000 to 2020 it estimates how much of each material is produced in or imported into
-        Europe, built into products, released during use and disposal, and where it ends up. It pays particular
-        attention to waste treatment: sorting, recycling, incineration, landfill and wastewater treatment.</p>
+        Europe, built into products, released during use and disposal, and where it ends up. Waste treatment is modelled
+        in detail: sorting, recycling, incineration, landfill and wastewater treatment.</p>
     </div>
     <div class="card">
       <p class="chart-title">What "dynamic" and "probabilistic" mean</p>
@@ -465,7 +467,7 @@ const C = { env: "#f47230", envL: "rgba(244,114,48,0.55)", envBand: "rgba(244,11
             grey: "#a8a8a8", greyL: "rgba(150,150,150,0.28)", greyLine: "#8c8c8c", greyBand: "rgba(150,150,150,0.18)",
             ink: "#1f2328", muted: "#61676d", faint: "#c4c4c4",
             good: "#0aac23", warn: "#fbb315", crit: "#dc3c3d" };
-const state = { m: "TiO2", y: 2020, cum: false, shared: false };
+const state = { m: "TiO2", y: 2020, cum: false, shared: false, small: false };
 const FONT = { family: '"Segoe UI", system-ui, sans-serif', size: 12.5, color: "#3b4046" };
 const CFG = { displayModeBar: false, responsive: true };
 const GRID = "rgba(128,128,128,0.15)";
@@ -559,35 +561,82 @@ function rnanoBoxes() {
 
 // ------------------------------------------------------------ section 2
 function nodeKind(n) { return D.env.includes(n) ? "env" : n === D.stock_node ? "stock" : "grey"; }
+const SHORT = { "Products (use & end of life)": "Products", "No sewer connection": "No sewer",
+  "On-site (septic) treatment": "Septic tank", "Wastewater treatment plant": "Sewage plant",
+  "Solid waste collection & sorting": "Waste collection", "Waste incineration": "Incineration",
+  "Still inside products (in-use stock)": "Still in products", "Eliminated (dissolved/transformed/burned)": "Eliminated",
+  "Exported (outside Europe)": "Exported", "Natural & urban soil": "Natural and urban soil" };
+const short = n => SHORT[n] || n;
+const SMALL = 0.005;  // flows below 0.5% of what enters Europe are hidden unless the box is ticked
 function sankey() {
-  const s = yr().sankey, F = fates(state.m), i = yi(state.y);
-  const hover = s.nodes.map(n => F[n] && F[n].Q25 ? `mean ${fmtT(F[n].mean[i])}<br>25th–75th percentile: ${fmtT(F[n].Q25[i])} – ${fmtT(F[n].Q75[i])}` : "");
-  const col = { env: C.env, stock: C.stock, grey: C.grey }, lcol = { env: C.envL, stock: C.stockL, grey: C.greyL };
+  const s = yr().sankey, F = fates(state.m), i = yi(state.y), total = yr().produced || 1;
+  const keep = s.links.filter(l => state.small || l[2] >= SMALL * total);
+  const used = [...new Set(keep.flatMap(l => [l[0], l[1]]))].sort((a, b) => a - b);
+  const re = Object.fromEntries(used.map((k, j) => [k, j]));
+  const nodes = used.map(k => s.nodes[k]);
+  const isSink = n => D.env.includes(n) || D.tech.includes(n) || n === D.stock_node;
+  const labels = nodes.map(n => isSink(n) && F[n] ? `${short(n)}  ${fmtT(F[n].mean[i])}` : n === D.stock_node ? `${short(n)}  ${fmtT(yr().stock)}` : short(n));
+  const ys = used.map(k => s.nodes[k] === "Waste incineration" ? 0.82 : s.y[k]);
+  const hover = nodes.map(n => F[n] && F[n].Q25 ? `25th–75th percentile: ${fmtT(F[n].Q25[i])} – ${fmtT(F[n].Q75[i])}` : "");
+  const col = { env: C.env, stock: C.stock, grey: "#bdbdbd" };
+  const lcol = { env: "rgba(244,114,48,0.50)", stock: "rgba(37,125,224,0.30)", grey: "rgba(170,170,170,0.20)" };
+  const heads = [[0.0, "Made", "left"], [0.25, "Used", "center"], [0.56, "Wastewater and waste", "center"], [1.0, "Where it ends up", "right"]];
   Plotly.react("ch-sankey", [{
-    type: "sankey", arrangement: "snap", valueformat: ",.1f", valuesuffix: " t",
-    node: { label: s.nodes, x: s.x, y: s.y, pad: 14, thickness: 14, line: { width: 0 },
-            color: s.nodes.map(n => col[nodeKind(n)]), customdata: hover,
-            hovertemplate: "<b>%{label}</b><br>total %{value}<br>%{customdata}<extra></extra>" },
-    link: { source: s.links.map(l => l[0]), target: s.links.map(l => l[1]), value: s.links.map(l => l[2]),
-            color: s.links.map(l => lcol[nodeKind(s.nodes[l[1]])]),
+    type: "sankey", arrangement: "snap", valueformat: ",.0f", valuesuffix: " t",
+    domain: { x: [0, 1], y: [0, 0.94] },
+    node: { label: labels, x: used.map(k => s.x[k]), y: ys, pad: 18, thickness: 18,
+            line: { width: 0 }, color: nodes.map(n => col[nodeKind(n)]), customdata: hover,
+            hovertemplate: "<b>%{label}</b><br>%{customdata}<extra></extra>" },
+    link: { source: keep.map(l => re[l[0]]), target: keep.map(l => re[l[1]]), value: keep.map(l => l[2]),
+            color: keep.map(l => lcol[nodeKind(s.nodes[l[1]])]),
             hovertemplate: "%{source.label} → %{target.label}<br><b>%{value}</b><extra></extra>" },
-  }], base({ font: Object.assign({}, FONT, { size: 12 }) }), CFG);
+  }], base({ font: Object.assign({}, FONT, { size: 12.5, color: "#2b3036" }), margin: { l: 4, r: 4, t: 26, b: 6 },
+             annotations: heads.map(([x, t, al]) => ({ x, y: 1.0, xref: "paper", yref: "paper", xanchor: al, yanchor: "bottom",
+               showarrow: false, text: t.toUpperCase(), font: { size: 11.5, color: C.muted } })) }), CFG);
+  const hidden = s.links.length - keep.length;
+  $("sankeyNote").textContent = "Model means. Hover over a destination for the 25th–75th percentile range. " +
+    (hidden ? `${hidden} small flows (each under 0.5% of what enters Europe) are hidden; tick the box to show them. ` : "") +
+    "About 150 model nodes are grouped into these stages (section 5).";
+}
+// One product example per material; the numbers come from the model for the selected year.
+const EXAMPLE = {
+  TiO2: "Sunscreen and paint", ZnO: "Sunscreen", Ag: "Antibacterial textiles, such as sports socks", CNT: "Plastics and electronics",
+};
+function exampleText(m, y) {
+  const s = D.model[m].years[y].sankey, P = s.nodes.indexOf("Products (use & end of life)");
+  const out = s.links.filter(l => l[0] === P), tot = sum(out.map(l => l[2])) || 1;
+  const sh = name => { const k = s.nodes.indexOf(name); return sum(out.filter(l => l[1] === k).map(l => l[2])) / tot; };
+  const ww = sh("Wastewater"), st = sh(D.stock_node), sw = sh("Solid waste collection & sorting");
+  const Y = D.model[m].years[y], i = yi(y), F = fates(m);
+  const elim = (F["Eliminated (dissolved/transformed/burned)"].mean[i] || 0) / (sum([...D.env, ...D.tech].map(f => F[f].mean[i] || 0)) || 1);
+  const top = D.env.reduce((a, f) => cumShare(m, y, f) > cumShare(m, y, a) ? f : a);
+  const topTxt = `${top.toLowerCase()} (${pct(cumShare(m, y, top))} of what reached the environment, 2000–${y})`;
+  if (m === "TiO2") return `Nano-TiO₂ washes off skin and walls and goes down the drain: ${pct(ww)} of what leaves the products in ${y} ` +
+    `goes to wastewater. Sewage plants hold back ${pct(Y.to_sludge || 0)} of it in their sludge, and ${pct(Y.sludge_to_soil || 0)} of EU ` +
+    `sewage sludge is spread on soil. In the model, the largest destination is ${topTxt}.`;
+  if (m === "ZnO") return `Zinc oxide also washes off in the shower: ${pct(ww)} of what leaves the products in ${y} goes to wastewater. ` +
+    `But most of it doesn't stay a nanoparticle: of all ZnO reaching a final destination in ${y}, the model no longer counts ${pct(elim)} as a nanomaterial (dissolved, ` +
+    `transformed or burned). What remains ends up mainly in ${topTxt}.`;
+  if (m === "Ag") return `Nanosilver washes out of clothes in the washing machine: ${pct(ww)} of what leaves the products in ${y} goes to ` +
+    `wastewater, and ${pct(sw)} goes out with household waste. Of what reaches the environment, ` +
+    `the largest part goes to ${topTxt}.`;
+  return `Carbon nanotubes are built into plastics and electronics, so most of them stay put: ${pct(st)} of what is in the product ` +
+    `stage in ${y} stays in products still in use, and ${pct(sw)} goes to waste collection. Of the small amount released, ` +
+    `the largest part goes to ${topTxt}.`;
 }
 function section2Text() {
   const Y = yr(), env = envIn(state.m, state.y), i = yi(state.y);
-  $("i2").textContent = `The diagram follows ${name(state.m).replace(/^N/, "n")} through the economy in ${state.y}: from production, into products, ` +
-    `through sewers and waste plants, to where the model says it ends up.`;
-  $("sankeyTitle").textContent = `${name(state.m)}, ${state.y}: from production to final destination`;
+  $("i2").textContent = `How ${name(state.m).replace(/^N/, "n")} moves from production to where it ends up in ${state.y}, as the model calculates it.`;
+  $("sankeyTitle").textContent = `${name(state.m)}, ${state.y}`;
+  $("exTitle").textContent = `Example: ${EXAMPLE[state.m]}`;
+  $("exText").textContent = exampleText(state.m, state.y);
   $("m1").textContent = fmtT(Y.produced); $("m2").textContent = fmtT(env); $("m3").textContent = fmtT(Y.stock);
   if (Y.produced > 0 && env > 0) {
     const top = D.env.reduce((a, f) => cumShare(state.m, state.y, f) > cumShare(state.m, state.y, a) ? f : a);
-    $("t2").textContent = `${pct(cumShare(state.m, state.y, top))} of the ${lab(state.m)} the model releases to the environment ` +
-      `(2000–${state.y}) ends up in ${top.toLowerCase()}` + (top === "Sludge-treated soil" ? ": on fields, spread with sewage sludge." : ".");
+    $("t2").textContent = `Between 2000 and ${state.y}, ${pct(cumShare(state.m, state.y, top))} of the ${lab(state.m)} released to the environment ` +
+      (top === "Sludge-treated soil" ? "ended up in soil that sewage sludge was spread on." : `ended up in ${top.toLowerCase()}.`);
     $("t2").style.display = "";
   } else $("t2").style.display = "none";
-  $("sunscreen").textContent = `Nano-TiO₂ washes off in the shower and goes down the drain. In the model, the sewage plant ` +
-    `moves ${pct(D.model.TiO2.years[state.y].to_sludge || 0)} of the TiO₂ it receives into sewage sludge, and ` +
-    `${pct(D.model.TiO2.years[state.y].sludge_to_soil || 0)} of EU sludge goes to soil (${state.y}). That route ends as sludge-treated soil.`;
   $("agNote").textContent = state.m === "Ag" ? " The silver files contain no flow to sludge-treated soil." : "";
   // destinations table
   const rows = [...D.env, ...D.tech].map(f => {
@@ -663,7 +712,7 @@ function sludgeText() {
   const tot = D.sludge.map(r => r.agr + (r.comp || 0));
   const hi = D.sludge[tot.indexOf(Math.max(...tot))];
   const zeros = D.sludge.filter((r, k) => tot[k] === 0).map(r => r.country);
-  let s = `Most of what goes down the drain is caught in sewage sludge, and in some countries that sludge is spread on fields. `;
+  let s = `Sewage plants hold back part of the nanomaterial in their sludge, and some countries spread that sludge on fields. `;
   if (Y.to_sludge) s += `In the model, wastewater treatment moves ${Y.to_sludge < 0.01 ? "under 1%" : pct(Y.to_sludge)} of the ${lab(state.m)} it receives into sludge (${state.y}). `;
   if (sts > 0 && envTot > 0) s += `Sludge-treated soil takes ${pct(sts / envTot)} of everything the model releases to the environment for ${lab(state.m)}, 2000–${state.y}. `;
   else s += `The model has no flow to sludge-treated soil for ${lab(state.m)}. `;
@@ -711,8 +760,9 @@ function section3() {
   $("h2").textContent = fmtT(unmon);
   $("h2l").textContent = `released to water, soil and air in ${state.y} where we found no routine monitoring (all four materials)`;
   const sel = G.find(g => g.material === state.m && g.compartment.startsWith("soil"));
-  $("t3").textContent = (sel ? `For nano-${lab(state.m)} in soil we found ${STATUS[sel.measurement_status].toLowerCase()}. ` : "") +
-    `Across all four materials, none of the ${G.length} combinations is routinely monitored, so the model's estimates aren't being checked against field data.`;
+  $("t3").textContent = (sel ? (sel.measurement_status === "research_only" ? `For nano-${lab(state.m)} in soil we only found research studies. `
+                                  : `For nano-${lab(state.m)} in soil we found ${STATUS[sel.measurement_status].toLowerCase()}. `) : "") +
+    `None of the ${G.length} combinations is routinely monitored, so there are no routine field data to check the model against.`;
   if (nR) $("t3").textContent = `In our search, ${nR} of ${G.length} combinations are routinely monitored.`;
   // grid
   let h = `<table class="grid"><tr><th>Compartment</th>${D.materials.map(m => `<th>${lab(m)}</th>`).join("")}</tr>`;
@@ -734,8 +784,8 @@ function section3() {
       `<td>${esc(r.best_method)}</td><td>${esc(r.main_obstacle)}</td><td>${esc(r.evidence)}</td>` +
       `<td><a href="${esc(r.source)}" target="_blank" rel="noopener">link</a></td></tr>`).join("") + "</table>" +
     `<p class="source">"Confidence" in the source file is how sure we are of each assessment; see data/measurement_gap.csv.</p>`;
-  $("mbarCap").textContent = "Bar colour = monitoring status. Whiskers: 25th–75th percentile. " +
-    COMP.map(c => `${c}: ${MODEL_NOTE[c]}`).join("; ") + ".";
+  $("mbarCap").textContent = "Bar colour = monitoring status. Whiskers: 25th–75th percentile. Soil = natural and urban soil plus " +
+    "sludge-treated soil. Wastewater = everything entering wastewater, which passes through rather than staying there. Sediment is not in the model.";
   const dt = D.detection;
   $("detectTable").innerHTML = `<table style="margin-top:12px"><tr><th>Compartment</th><th>Predicted</th><th>Detection limit</th><th>Method</th><th>Sources</th></tr>` +
     dt.map(r => `<tr><td>${esc(r.material)}, ${esc(r.compartment)}</td><td>${sci(r.predicted_value)} ${esc(r.predicted_unit)}<br><span class="source">${esc(r.predicted_note)}</span></td>` +
@@ -828,7 +878,7 @@ function facts() {
   $("help1").textContent = `Sewage sludge is where most nano-TiO₂ from wastewater ends up (${pct(D.model.TiO2.years[2020].to_sludge)} in the model). ` +
     "Adding nano-specific measurements to existing sludge testing at a few treatment plants would give the first field data to compare with the model.";
   const nR = D.gap.filter(r => r.measurement_status === "routine").length;
-  $("f3").textContent = `${nR} of ${D.gap.length}`; $("f3l").textContent = "material–compartment combinations routinely monitored, in our search";
+  $("f3").textContent = `${nR} of ${D.gap.length}`; $("f3l").textContent = "combinations of material and environment that we found to be routinely monitored";
 }
 
 // ------------------------------------------------------------ wiring
@@ -845,6 +895,7 @@ $("matSeg").addEventListener("click", e => { const b = e.target.closest("button"
 $("year").addEventListener("input", e => { state.y = +e.target.value; $("yearOut").textContent = state.y; update(); });
 $("cumSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; state.cum = b.dataset.v === "1";
   [...$("cumSeg").children].forEach(x => x.classList.toggle("on", x === b)); smEnv(); smTech(); });
+$("smallFlows").addEventListener("change", e => { state.small = e.target.checked; sankey(); });
 $("sharedY").addEventListener("change", e => { state.shared = e.target.checked; smEnv(); smTech(); });
 document.querySelectorAll("details").forEach(d => d.addEventListener("toggle", () => { if (d.open) renderVisible(); }));
 function syncControls() { [...$("matSeg").children].forEach(b => b.classList.toggle("on", b.dataset.m === state.m)); }

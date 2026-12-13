@@ -30,7 +30,7 @@ that tests whether the predictions are right.** This app puts both facts on one 
 The main version is a single-page **HTML dashboard** (`dashboard/index.html`): open it in any
 browser, no installation needed. It follows nano-TiO₂ through five tabs, each with one main
 chart or message, a one-line takeaway, and details and sources in expandable sections:
-**After the headlines** (items 6–7), **Down the drain** (items 1, 2, 5), **Can anyone see it?**
+**After the headlines** (items 6–7), **Down the drain** (items 1, 2, 5), **Is it measured?**
 (items 3, 4, 8), **What would help** (our four suggestions) and **About the data and the model**
 (what the model is, what it can't tell us, all sources).
 Buttons at the top pick the material and year. The earlier Streamlit version (`app.py`) shows

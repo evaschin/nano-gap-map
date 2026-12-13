@@ -148,9 +148,13 @@ and we don't claim to.
   ZnO 1314-13-2, CNT 308068-56-6) and shows the standard REACH product (PC) and article (AC)
   categories, translated to their standard English names.
 - **Smallest detectable particle sizes:** `data/size_detection_limits.csv`. Best lab setup
-  (high-sensitivity sector-field ICP-MS, dry aerosol; Ag 3.5 nm, TiO₂ 12.1 nm):
-  <https://scite.ai/authors/genevieve-knapp-k0Gba>. Standard instrument (21–80 nm, TiO₂ and
-  ZnO): <https://serc.carleton.edu/resources/57500.html>.
+  (high-sensitivity sector-field ICP-MS, dry aerosol; Ag 3.5 nm, TiO₂ 12.1 nm): Hadioui M,
+  Knapp G, Azimzada A, Jreije I, Frechette-Viens L, Wilkinson KJ (2019). *Lowering the Size
+  Detection Limits of Ag and TiO2 Nanoparticles by Single Particle ICP-MS.* Analytical Chemistry.
+  [PubMed](https://pubmed.ncbi.nlm.nih.gov/?term=Lowering+the+Size+Detection+Limits+of+Ag+and+TiO2+Nanoparticles+by+Single+Particle+ICP-MS).
+  Standard instrument (21–80 nm, TiO₂ and ZnO): Lee S, Bi X, Reed RB, Ranville JF, Herckes P,
+  Westerhoff P (2014). *Nanoparticle size detection limits by single particle ICP-MS for 40
+  elements.* Environ Sci Technol 48(17):10291–10300. <https://doi.org/10.1021/es502422v>
 
 ## How it works
 

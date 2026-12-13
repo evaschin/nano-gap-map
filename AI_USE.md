@@ -81,6 +81,12 @@ Hackathon rule: declare which AI tools were used and how.
   best lab setup and standard instrument, empty "no data found" rows), updated the README and
   ran the checks.
 
+### Sun 13 Dec 2026, about 14:42 Berlin time
+
+- Eva supplied full citations for the size-chart sources (Lee et al. 2014, Environ Sci Technol;
+  Hadioui et al. 2019, Analytical Chemistry). Claude Code replaced the earlier summary-page links
+  in `data/size_detection_limits.csv`, the chart's sources section and the README.
+
 Human decisions (Eva): project idea and scope, choice of dataset, and review of the monitoring
 assessment in `data/measurement_gap.csv` and the detection-limit comparison in
 `data/detection_vs_predicted.csv` (both compiled with Claude chat).

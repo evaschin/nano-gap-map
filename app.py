@@ -800,6 +800,16 @@ def size_chart() -> None:
         "of the nano range."
     )
     with st.expander("Sources for this chart"):
+        st.markdown(
+            "- **Best lab setup** (Ag 3.5 nm, TiO₂ 12.1 nm): Hadioui M, Knapp G, Azimzada A, "
+            "Jreije I, Frechette-Viens L, Wilkinson KJ (2019). *Lowering the Size Detection Limits "
+            "of Ag and TiO2 Nanoparticles by Single Particle ICP-MS.* Analytical Chemistry. "
+            "[PubMed](https://pubmed.ncbi.nlm.nih.gov/?term=Lowering+the+Size+Detection+Limits+of+Ag+and+TiO2+Nanoparticles+by+Single+Particle+ICP-MS)\n"
+            "- **Standard instrument** (21–80 nm, TiO₂ and ZnO): Lee S, Bi X, Reed RB, Ranville JF, "
+            "Herckes P, Westerhoff P (2014). *Nanoparticle size detection limits by single particle "
+            "ICP-MS for 40 elements.* Environ Sci Technol 48(17):10291–10300. "
+            "<https://doi.org/10.1021/es502422v>"
+        )
         st.dataframe(
             d.reset_index(), hide_index=True, width="stretch",
             column_config={"source_best": st.column_config.LinkColumn("source_best"),

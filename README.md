@@ -2,7 +2,7 @@
 
 **Where engineered nanomaterials go in Europe, and whether anyone actually measures them there.**
 
-![The Measured? page: 0 of 20 material × compartment pairs routinely monitored](docs/screenshot.png)
+![The "Can anyone measure it?" tab: 0 of 20 material × compartment pairs routinely monitored](docs/screenshot.png)
 
 A small Streamlit app built in 24 h for the Blind Spot Hackathon (theme: *After the headlines*).
 
@@ -25,35 +25,40 @@ that tests whether the predictions are right.** This app puts both facts on one 
 
 ## What the app shows
 
+The app tells the story in three tabs, each with one main chart, a one-line takeaway, and the
+details, caveats and sources in expandable sections: **How does it get in?** (items 6–7),
+**Where does it end up?** (items 1, 2, 5) and **Can anyone measure it?** (items 3, 4, 8).
+The sidebar picks the material and year.
+
 1. **Where it goes:** a Sankey diagram from production → manufacturing → products → wastewater /
    waste systems → final destinations (surface water, soil, sludge-treated soil, subsurface, air,
    landfill, incineration, recycling, export), for each material and any year 2000–2020.
 2. **Over time:** how much reaches each environmental compartment per year (or cumulatively),
    with the model's 25th–75th percentile range.
-3. **Measured?:** the model's predicted amounts next to our literature assessment of whether
+3. **Measured?** (main view of the third tab): the model's predicted amounts next to our literature assessment of whether
    each material is monitored in each compartment, with the best available method, the main
    obstacle and a source.
-4. **Can anyone even see it?** (on the Measured? page): for carbon nanotubes, the predicted
+4. **Can anyone even see it?** (third tab): for carbon nanotubes, the predicted
    concentration next to the best published detection limit, on a log scale. In sludge-treated
    soil the detection limit is about **10,000,000×** higher than the predicted concentration; in
    air about **1,000×**. These predictions come from a **Denmark** model, not the EU model above.
-5. **Where sewage sludge goes on fields** (on the Where it goes page): the share of sewage sludge
+5. **Where sewage sludge goes on fields** (second tab): the share of sewage sludge
    each country spreads on agricultural land, plus compost and other applications (Eurostat,
    latest year per country), with **Austria** highlighted: **26%** agricultural + **20%**
    compost & other in 2024. Countries range from 0% (e.g. Netherlands, Switzerland) to 97%
    (Estonia). For TiO₂, sludge-treated soil is the model's largest environmental destination
    (48% of environmental releases, 2000–2020). But the model uses **one EU-wide split** (about
    53% of sludge to soil in 2020), shown as a dashed line.
-6. **After the headlines** (top of the Where it goes page): Google Trends search interest in
+6. **After the headlines** (main chart of the first tab): Google Trends search interest in
    "nanotechnology" (yearly average) above the modelled amount of each nanomaterial entering
    Europe, 2004–2020. Search interest fell from 78 to 10 (−87%) while each material grew about
    20–24×. Two panels on a shared year axis; the amounts are on a log scale, so all four
    materials stay visible.
-7. **Declared in France (R-Nano)** (Where it goes page): one box per material with the tonnage
+7. **Declared in France (R-Nano)** (first tab): one box per material with the tonnage
    band declared to France's nano registry for 2024 and the declared product and article
    categories. TiO₂ 1,000–10,000 t, ZnO 100–1,000 t, CNT 1–10 t, silver 1–10 kg (declared only as
    a laboratory chemical).
-8. **The size blind spot** (Measured? page): on the 0–100 nm nanomaterial range, the part below
+8. **The size blind spot** (third tab): on the 0–100 nm nanomaterial range, the part below
    the smallest particle size single-particle ICP-MS can detect, for the best lab setup (Ag
    3.5 nm, TiO₂ 12.1 nm) and a standard instrument (21–80 nm). Rows without data are left empty
    and marked "no data found" (CNT: the method measures metals, not carbon).
@@ -203,8 +208,8 @@ The app opens at http://localhost:8501.
 - **Our grouping** of model nodes into stages and destinations is our own choice (see
   `nano_data.py`). "Eliminated" means the model counts the material as no longer present as a
   nanomaterial (dissolved, transformed or burned).
-- **Sediment** is not in this model; it ends at surface water. **Wastewater** on the Measured?
-  page is a pathway (all material entering wastewater), not a final destination.
+- **Sediment** is not in this model; it ends at surface water. **Wastewater** in the third
+  tab is a pathway (all material entering wastewater), not a final destination.
 - **Data quirks we found:** the silver (Ag) files contain no flow to sludge-treated soil, which we
   show as-is. The ZnO files contain one row twice (sewer overflow → surface water); we count it
   once, which matches the dataset's own flow-chart file.
@@ -241,7 +246,7 @@ None. All code was written during the hackathon. The data files are third-party 
 ## AI tools used
 
 - **Claude Code (Claude Opus 5.5)** in VS Code: inspected the CSV structure, wrote `nano_data.py`
-  and `app.py`, ran automated checks (every page × material × year) and screenshots, fixed bugs,
+  and `app.py`, ran automated checks (every material × year) and screenshots, fixed bugs,
   and drafted this README. All numbers quoted here were produced by running the code on the data.
 - **Claude (chat, claude.ai):** narrowing the idea, finding the data sources (Empa/Zenodo, EUON,
   R-Nano, Danish EPA, Eurostat), researching and compiling `data/measurement_gap.csv` and

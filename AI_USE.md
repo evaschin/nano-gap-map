@@ -102,6 +102,16 @@ Hackathon rule: declare which AI tools were used and how.
   routine monitoring"), corrected "goes directly into the environment" to "ends up in the
   environment (by any route)", re-ran the checks and retook the README screenshot.
 
+### Sun 13 Dec 2026, about 15:00–15:15 Berlin time
+
+- Eva asked to redesign the app as a guided story (her spec: title + one sentence, three tabs
+  "How does it get in?" / "Where does it end up?" / "Can anyone measure it?", one main chart and a
+  takeaway per tab, notes and sources in expanders, sidebar only for material and year).
+  Claude Code reorganised `app.py` accordingly (no data or features removed), made colours
+  consistent (orange = environment, blue = still in products, grey = pathways), enlarged headline
+  numbers, shortened the R-Nano use lists (full lists under "Details & sources"), updated the
+  README's tab references and screenshot, and re-ran the checks (every material × year).
+
 Human decisions (Eva): project idea and scope, choice of dataset, and review of the monitoring
 assessment in `data/measurement_gap.csv` and the detection-limit comparison in
 `data/detection_vs_predicted.csv` (both compiled with Claude chat).

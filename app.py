@@ -22,7 +22,8 @@ GREY_NODE, GREY_LINK = "#a8a8a8", "rgba(150,150,150,0.30)"
 ENV_NODE, ENV_LINK = "#f47230", "rgba(244,114,48,0.60)"
 STOCK_NODE, STOCK_LINK = "#257de0", "rgba(37,125,224,0.35)"
 SERIES = "#257de0"
-BAND = "rgba(37,125,224,0.18)"
+ENV_BAND = "rgba(244,114,48,0.18)"
+GREY_LINE, GREY_BAND = "#8c8c8c", "rgba(150,150,150,0.20)"
 
 MEASUREMENT_FILE = Path(__file__).parent / "data" / "measurement_gap.csv"
 DETECTION_FILE = Path(__file__).parent / "data" / "detection_vs_predicted.csv"
@@ -101,8 +102,8 @@ def share_of(links: pd.DataFrame, source: str, target: str) -> float | None:
 
 
 def sludge_chart(fates: pd.DataFrame, links: pd.DataFrame) -> None:
-    """Share of sewage sludge spread on fields, by country, latest year (Eurostat)."""
-    st.subheader("Where sewage sludge goes on fields")
+    """Share of sewage sludge spread on fields, by country, latest year (Eurostat).
+    Shown inside an expander, so it uses no expander of its own."""
     if not SLUDGE_FILE.exists():
         st.info("data/eurostat_sludge.csv not found: run  python make_sludge_csv.py")
         return
@@ -180,16 +181,16 @@ def sludge_chart(fates: pd.DataFrame, links: pd.DataFrame) -> None:
         "(model years end in 2020; most Eurostat values are from 2022–2024). The model has one soil "
         "category, so compare the line with dark + light together. " + SLUDGE_CITATION
     )
-    with st.expander("Table: sewage sludge disposal by country"):
-        t = d[["country", "year", "SLD", "SLD_AGR", "SLD_COMP", "agr_share", "comp_share"]].copy()
-        t[["agr_share", "comp_share"]] = (t[["agr_share", "comp_share"]] * 100).round(1)
-        st.dataframe(
-            t.rename(columns={"SLD": "disposed, total (thousand t)",
-                              "SLD_AGR": "agricultural use (thousand t)",
-                              "SLD_COMP": "compost & other (thousand t)",
-                              "agr_share": "agricultural (%)", "comp_share": "compost & other (%)"}),
-            hide_index=True, width="stretch",
-        )
+    st.markdown("**Table: sewage sludge disposal by country**")
+    t = d[["country", "year", "SLD", "SLD_AGR", "SLD_COMP", "agr_share", "comp_share"]].copy()
+    t[["agr_share", "comp_share"]] = (t[["agr_share", "comp_share"]] * 100).round(1)
+    st.dataframe(
+        t.rename(columns={"SLD": "disposed, total (thousand t)",
+                          "SLD_AGR": "agricultural use (thousand t)",
+                          "SLD_COMP": "compost & other (thousand t)",
+                          "agr_share": "agricultural (%)", "comp_share": "compost & other (%)"}),
+        hide_index=True, width="stretch", height=250,
+    )
 
 
 def fmt_t(x: float) -> str:
@@ -201,15 +202,49 @@ def fmt_t(x: float) -> str:
     return f"{x:,.2g} t"
 
 
-# ------------------------------------------------------------------ sidebar
-st.sidebar.title("🔬 Nano Blind Spot")
-page = st.sidebar.radio("Page", ["Where it goes", "Measured?", "About the data"])
+def intro(text: str) -> None:
+    """Short plain-language sentence that opens a tab."""
+    st.markdown(f'<p class="intro">{text}</p>', unsafe_allow_html=True)
+
+
+def takeaway(text: str) -> None:
+    """Bold one-line takeaway that closes a tab."""
+    st.markdown(f'<div class="takeaway">{text}</div>', unsafe_allow_html=True)
+
+
+# ------------------------------------------------------------------ look
+st.markdown(
+    """
+<style>
+.block-container {max-width: 1150px; padding-top: 2.5rem; padding-bottom: 5rem;}
+p.lead {font-size: 1.4rem !important; line-height: 1.5; color: #333; margin: -0.6rem 0 1.4rem 0;}
+p.intro {font-size: 1.15rem !important; line-height: 1.55; color: #444; margin: 1.2rem 0 1.4rem 0;}
+div.takeaway {font-size: 1.2rem !important; font-weight: 700; line-height: 1.45; margin: 2.2rem 0 2rem 0;
+              padding: 0.9rem 1.2rem; border-left: 5px solid #f47230; background: #fff6f0;}
+div.hero {font-size: 4.6rem !important; font-weight: 700; line-height: 1; margin: 0.2rem 0 0.3rem 0;}
+div.hero span {font-size: 2rem !important; font-weight: 500; color: #666;}
+div.hero-label {font-size: 0.95rem !important; color: #555;}
+[data-testid="stMetricValue"] div, [data-testid="stMetricValue"] {font-size: 2.6rem !important; font-weight: 600;}
+[role="tab"] p, [data-baseweb="tab"] p {font-size: 1.15rem !important; font-weight: 600;}
+[role="tab"], [data-baseweb="tab"] {padding: 0.6rem 1rem !important;}
+h3 {margin-top: 2rem !important;}
+</style>
+""",
+    unsafe_allow_html=True,
+)
+
+# ------------------------------------------------------------------ sidebar: material + year only
 material = st.sidebar.selectbox(
     "Nanomaterial", nd.MATERIALS, format_func=lambda m: nd.MATERIAL_NAMES[m], index=2
 )
 year = st.sidebar.slider("Year", min_value=2000, max_value=2020, value=2020)
-st.sidebar.caption("Europe (EU), model years 2000–2020. Units: tonnes per year.")
 
+st.title("Nano Blind Spot")
+st.markdown(
+    '<p class="lead">Models predict where nanomaterials from everyday products end up in nature – '
+    "but almost nobody checks.</p>",
+    unsafe_allow_html=True,
+)
 st.warning(
     "**These are model predictions, not measurements – which is exactly the point.**",
     icon="⚠️",
@@ -219,8 +254,8 @@ st.warning(
 # ------------------------------------------------------------------ page 1
 TRENDS_FILE = Path(__file__).parent / "data" / "google_trends_nanotechnology.csv"
 # Categorical slots 1-4 of the validated palette, in fixed order (colour follows the material).
-MATERIAL_COLOR = {"TiO2": "#257de0", "ZnO": "#f47230", "CNT": "#00b894", "Ag": "#f2a600"}
 ATTENTION_COLOR = "#666666"
+SELECTED_INK, OTHER_INK = "#222222", "#c4c4c4"  # selected material vs. the others
 HEADLINE_YEARS = range(2004, 2021)  # overlap of Google Trends (2004-) and the Empa model (-2020)
 
 
@@ -247,12 +282,13 @@ def production_table() -> pd.DataFrame:
     return pd.DataFrame({m: nd.production_over_time(m) for m in nd.MATERIALS})
 
 
-def headlines_chart() -> None:
-    """'After the headlines': search interest vs. modelled EU production, 2004-2020."""
+def headlines_chart() -> str | None:
+    """'After the headlines': search interest vs. modelled EU production, 2004-2020.
+    Returns the takeaway sentence."""
     st.subheader("After the headlines")
     if not TRENDS_FILE.exists():
         st.info("data/google_trends_nanotechnology.csv not found.")
-        return
+        return None
     t = trends_yearly().reindex(HEADLINE_YEARS)
     p = production_table().reindex(HEADLINE_YEARS)
     y0, y1 = HEADLINE_YEARS[0], HEADLINE_YEARS[-1]
@@ -274,14 +310,18 @@ def headlines_chart() -> None:
                            yshift=14, row=1, col=1)
 
     order = p.loc[y1].sort_values(ascending=False).index  # top-to-bottom at the line ends
-    for m in order:
+    # Emphasis: the material picked in the sidebar is dark, the others recede to grey.
+    for m in sorted(order, key=lambda m: m == material):  # selected material drawn last (on top)
+        sel = m == material
         fig.add_trace(go.Scatter(
-            x=p.index, y=p[m], mode="lines", line=dict(color=MATERIAL_COLOR[m], width=2),
+            x=p.index, y=p[m], mode="lines",
+            line=dict(color=SELECTED_INK if sel else OTHER_INK, width=3 if sel else 2),
             name=nd.MATERIAL_LABEL[m], showlegend=False,
             hovertemplate=f"%{{x}}: {nd.MATERIAL_LABEL[m]} %{{y:,.0f}} t<extra></extra>",
         ), row=2, col=1)
         fig.add_annotation(x=y1, y=math.log10(p.loc[y1, m]), xanchor="left", xshift=8,
                            text=f"<b>{nd.MATERIAL_LABEL[m]}</b> {fmt_t(p.loc[y1, m])}", showarrow=False,
+                           font=dict(color=SELECTED_INK if sel else "#777777"),
                            row=2, col=1)
     fig.update_yaxes(range=[0, 105], title_text="interest", row=1, col=1,
                      gridcolor="rgba(128,128,128,0.15)")
@@ -294,13 +334,17 @@ def headlines_chart() -> None:
     st.plotly_chart(fig, width="stretch")
 
     growth = p.loc[y1] / p.loc[y0]
-    st.caption(
-        f"**Public attention fell while the amounts kept growing.** Search interest dropped from "
-        f"{t[y0]:.0f} ({y0}) to {t[y1]:.0f} ({y1}), −{1 - t[y1] / t[y0]:.0%}; over the same years "
-        f"the modelled amount of each nanomaterial grew {growth.min():.0f}–{growth.max():.0f}×. "
-        "Google Trends shows relative search interest (peak month = 100), not news volume. "
-        "Both panels share the year axis; each has its own scale."
-    )
+    with st.expander("Details & sources"):
+        st.caption(
+            f"Search interest dropped from {t[y0]:.0f} ({y0}) to {t[y1]:.0f} ({y1}), "
+            f"−{1 - t[y1] / t[y0]:.0%}; over the same years the modelled amount of each nanomaterial "
+            f"grew {growth.min():.0f}–{growth.max():.0f}×. Google Trends shows relative search interest "
+            "(peak month = 100), not news volume, for one English search term. The amounts are the Empa "
+            "model's estimate, not reported statistics. Both panels share the year axis; each has its "
+            "own scale. The two trends are shown side by side; this does not show that one causes the other."
+        )
+    return (f"Public attention fell by {1 - t[y1] / t[y0]:.0%} while the amount of each nanomaterial "
+            f"entering Europe grew about {growth.min():.0f}–{growth.max():.0f}×.")
 
 
 RNANO_FILE = Path(__file__).parent / "data" / "tableau-de-synthese-ndeg1.xlsx"
@@ -369,6 +413,11 @@ RNANO_NOTES = {
 }
 
 
+def short_list(items: list, n: int = 3) -> str:
+    """First n items, then '+ k more' (the full list is under Details & sources)."""
+    return "; ".join(items[:n]) + (f" *+ {len(items) - n} more*" if len(items) > n else "")
+
+
 def rnano_boxes() -> None:
     """'Declared in France (R-Nano)': one small box per material."""
     st.subheader("Declared in France (R-Nano)")
@@ -388,54 +437,39 @@ def rnano_boxes() -> None:
                 products = [u for u, c in r["uses"] if c.startswith("PC")]
                 articles = [u for u, c in r["uses"] if c.startswith("AC")]
                 if products:
-                    st.markdown(f"**In products:** {'; '.join(products)}")
+                    st.markdown(f"**In products:** {short_list(products)}")
                 if articles:
-                    st.markdown(f"**In articles:** {'; '.join(articles)}")
+                    st.markdown(f"**In articles:** {short_list(articles)}")
                 if not products and not articles:
                     st.markdown("*No standard product or article category declared.*")
         if m in RNANO_NOTES:
             col.info(RNANO_NOTES[m], icon="ℹ️")
-    st.caption(
-        "**Tonnage bands for France only**, not exact amounts and not EU totals: they are not "
-        "directly comparable with the Empa model's EU tonnages above. Uses = standard REACH product "
-        "(PC) and article (AC) categories declared for the substance, in no particular order (the "
-        "registry gives no amount per use); free-text entries are not shown. " + RNANO_CITATION
+    with st.expander("Details & sources"):
+        st.caption(
+            "**Tonnage bands for France only**, not exact amounts and not EU totals: they are not "
+            "directly comparable with the Empa model's EU tonnages above. Uses = standard REACH product "
+            "(PC) and article (AC) categories declared for the substance, in no particular order (the "
+            "registry gives no amount per use); free-text entries are not shown. " + RNANO_CITATION
+        )
+        for m in nd.MATERIALS:
+            if m in s.index and s.loc[m, "listed"]:
+                st.markdown(f"**{nd.MATERIAL_NAMES[m]}, all declared uses:** "
+                            + "; ".join(f"{u} ({c})" for u, c in s.loc[m, "uses"]))
+
+
+def tab_get_in() -> None:
+    """Tab 1: How does it get in?"""
+    intro(
+        "Titanium dioxide, zinc oxide, silver and carbon nanotubes are made at the nanoscale for "
+        "sunscreen, paint, cosmetics, textiles and electronics. The headlines faded – the amounts did not."
     )
-
-
-def page_flows() -> None:
-    st.title(f"Where does {nd.MATERIAL_NAMES[material]} go? ({year})")
-
-    links = get_links(material, year)
-    fates = get_fates(material)
-    fy = fates[fates.year == year].set_index("fate")
-
-    produced = links.loc[links.source == "Production", "value"].sum()
-    env = fy.reindex(nd.ENV_COMPARTMENTS)["mean"].fillna(0).sum()
-    stock = links.loc[links.target == nd.IN_USE_STOCK, "value"].sum()
-
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Produced in / imported to Europe", fmt_t(produced))
-    c2.metric(
-        "Ends up in the environment",
-        fmt_t(env),
-        help="Surface water + natural & urban soil + sludge-treated soil + subsurface + air, by any route (including via sewage sludge).",
-    )
-    c3.metric(
-        "Stays inside products this year",
-        fmt_t(stock),
-        help="Added to the in-use stock: it will be released in later years.",
-    )
-    st.caption(
-        f"{env / produced:.0%} of this year's production ends up in air, water, soil or subsurface (by any route); "
-        f"{stock / produced:.0%} piles up in products still in use (released later)."
-    )
-
-    headlines_chart()
+    msg = headlines_chart()
     rnano_boxes()
+    if msg:
+        takeaway(msg)
 
-    # ---- Sankey
-    st.subheader("Flow from production to final destination")
+
+def sankey_figure(links: pd.DataFrame, fy: pd.DataFrame) -> go.Figure:
     present = set(links.source) | set(links.target)
     nodes = [s for s in nd.STAGES if s in present] + [s for s in nd.SINK_ORDER if s in present]
     idx = {n: i for i, n in enumerate(nodes)}
@@ -473,115 +507,131 @@ def page_flows() -> None:
     for n in nodes:
         if n in fy.index and "Q25" in fy.columns:
             r = fy.loc[n]
-            node_hover.append(
-                f"mean {fmt_t(r['mean'])}<br>Q25–Q75: {fmt_t(r['Q25'])} – {fmt_t(r['Q75'])}"
-            )
+            node_hover.append(f"mean {fmt_t(r['mean'])}<br>Q25–Q75: {fmt_t(r['Q25'])} – {fmt_t(r['Q75'])}")
         else:
             node_hover.append("")
 
-    fig = go.Figure(
-        go.Sankey(
-            arrangement="snap",
-            valueformat=",.1f",
-            valuesuffix=" t",
-            node=dict(
-                label=nodes,
-                x=node_x,
-                y=node_y,
-                color=[node_color(n) for n in nodes],
-                pad=14,
-                thickness=14,
-                line=dict(width=0),
-                customdata=node_hover,
-                hovertemplate="<b>%{label}</b><br>total %{value}<br>%{customdata}<extra></extra>",
-            ),
-            link=dict(
-                source=[idx[s] for s in links.source],
-                target=[idx[t] for t in links.target],
-                value=links.value,
-                color=[link_color(t) for t in links.target],
-                hovertemplate="%{source.label} → %{target.label}<br><b>%{value}</b><extra></extra>",
-            ),
-        )
-    )
+    fig = go.Figure(go.Sankey(
+        arrangement="snap", valueformat=",.1f", valuesuffix=" t",
+        node=dict(
+            label=nodes, x=node_x, y=node_y, color=[node_color(n) for n in nodes],
+            pad=14, thickness=14, line=dict(width=0), customdata=node_hover,
+            hovertemplate="<b>%{label}</b><br>total %{value}<br>%{customdata}<extra></extra>",
+        ),
+        link=dict(
+            source=[idx[s] for s in links.source], target=[idx[t] for t in links.target],
+            value=links.value, color=[link_color(t) for t in links.target],
+            hovertemplate="%{source.label} → %{target.label}<br><b>%{value}</b><extra></extra>",
+        ),
+    ))
     fig.update_layout(height=620, margin=dict(l=10, r=10, t=10, b=10), font=dict(size=12))
-    st.plotly_chart(fig, width="stretch")
-    st.caption(
-        "Orange = environmental compartments. Blue = added to products still in use. "
-        "Grey = production and waste/wastewater systems. Mean values of the probabilistic model; "
-        "hover a destination for its Q25–Q75 range. ~150 model nodes are grouped into these stages "
-        "(see README)."
+    return fig
+
+
+def small_multiples(f: pd.DataFrame, fate_list: list, total_label: str, shared: bool,
+                    color: str, band: str) -> go.Figure:
+    panels = fate_list + [total_label]
+    fig = make_subplots(rows=2, cols=3, subplot_titles=panels, shared_xaxes=True,
+                        shared_yaxes="all" if shared else False,
+                        vertical_spacing=0.14, horizontal_spacing=0.07)
+    total = f[f.fate.isin(fate_list)].groupby("year", as_index=False)[["mean", "Q25", "Q75"]].sum()
+    for i, name in enumerate(panels):
+        r, c = i // 3 + 1, i % 3 + 1
+        d = total if name == total_label else f[f.fate == name]
+        num = ["year"] + [k for k in ("mean", "Q25", "Q75") if k in d.columns]
+        d = d[num].set_index("year").reindex(nd.YEARS, fill_value=0.0).reset_index()
+        if "Q25" in d.columns:
+            fig.add_trace(go.Scatter(x=d.year, y=d.Q75, mode="lines", line=dict(width=0),
+                                     hoverinfo="skip", showlegend=False), r, c)
+            fig.add_trace(go.Scatter(x=d.year, y=d.Q25, mode="lines", line=dict(width=0),
+                                     fill="tonexty", fillcolor=band, showlegend=False,
+                                     customdata=d.Q75,
+                                     hovertemplate="%{x}: Q25–Q75 %{y:,.1f} – %{customdata:,.1f} t<extra></extra>"),
+                          r, c)
+        fig.add_trace(go.Scatter(x=d.year, y=d["mean"], mode="lines", line=dict(color=color, width=2),
+                                 showlegend=False, hovertemplate="%{x}: mean %{y:,.1f} t<extra></extra>"), r, c)
+    fig.update_yaxes(rangemode="tozero", gridcolor="rgba(128,128,128,0.15)", ticksuffix=" t")
+    fig.update_xaxes(gridcolor="rgba(128,128,128,0.15)", showticklabels=True)
+    fig.update_layout(height=520, margin=dict(l=10, r=10, t=40, b=10), hovermode="closest")
+    return fig
+
+
+def tab_end_up() -> None:
+    """Tab 2: Where does it end up?"""
+    name = nd.MATERIAL_NAMES[material]
+    links = get_links(material, year)
+    fates = get_fates(material)
+    fy = fates[fates.year == year].set_index("fate")
+
+    produced = links.loc[links.source == "Production", "value"].sum()
+    env_by = fy.reindex(nd.ENV_COMPARTMENTS)["mean"].fillna(0)
+    env = env_by.sum()
+    stock = links.loc[links.target == nd.IN_USE_STOCK, "value"].sum()
+
+    intro(f"Follow {name} from production to where it ends up, as the model estimates it for {year}.")
+
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Produced in / imported to Europe", fmt_t(produced))
+    c2.metric("Ends up in nature", fmt_t(env),
+              help="Surface water + natural & urban soil + sludge-treated soil + subsurface + air, "
+                   "by any route (including via sewage sludge).")
+    c3.metric("Stays inside products this year", fmt_t(stock),
+              help="Added to the in-use stock: it will be released in later years.")
+
+    st.markdown(
+        "**How to read this:** follow the bands from left to right – thicker means more tonnes. "
+        f'<span style="color:{ENV_NODE}; font-weight:700">Orange</span> = nature (water, soil, air), '
+        f'<span style="color:{STOCK_NODE}; font-weight:700">blue</span> = still inside products, '
+        f'<span style="color:#888888; font-weight:700">grey</span> = factories, waste and sewage systems.',
+        unsafe_allow_html=True,
     )
-
-    # ---- Over time
-    st.subheader("How much reaches each environmental compartment over time")
-    left, right = st.columns([2, 1])
-    mode = left.radio(
-        "Show", ["Per year", "Cumulative since 2000"], horizontal=True, label_visibility="collapsed"
+    st.markdown(
+        "**Example – sunscreen:** TiO₂ and ZnO wash off in the shower → the sewage plant catches much "
+        "of it in sewage sludge → the sludge is spread on fields → it ends up in *sludge-treated soil*."
     )
-    shared = right.checkbox("Same y-axis for all panels", value=False)
+    st.plotly_chart(sankey_figure(links, fy), width="stretch")
 
-    f = fates.copy()
-    if mode.startswith("Cumulative"):
-        f = f.sort_values("year")
-        for c in ("mean", "Q25", "Q75"):
-            if c in f.columns:
-                f[c] = f.groupby("fate")[c].cumsum()
+    if produced > 0 and env > 0:
+        top = env_by.idxmax()
+        takeaway(f"In {year}, {env / produced:.0%} of the {nd.MATERIAL_LABEL[material]} entering Europe "
+                 f"ended up in nature – most of it in {top.lower()}.")
 
-    def small_multiples(fate_list, total_label):
-        panels = fate_list + [total_label]
-        fig = make_subplots(
-            rows=2, cols=3, subplot_titles=panels, shared_xaxes=True,
-            shared_yaxes="all" if shared else False,
-            vertical_spacing=0.14, horizontal_spacing=0.07,
-        )
-        total = (
-            f[f.fate.isin(fate_list)].groupby("year", as_index=False)[["mean", "Q25", "Q75"]].sum()
-        )
-        for i, name in enumerate(panels):
-            r, c = i // 3 + 1, i % 3 + 1
-            d = total if name == total_label else f[f.fate == name]
-            num = ["year"] + [c for c in ("mean", "Q25", "Q75") if c in d.columns]
-            d = d[num].set_index("year").reindex(nd.YEARS, fill_value=0.0).reset_index()
-            if "Q25" in d.columns:
-                fig.add_trace(go.Scatter(x=d.year, y=d.Q75, mode="lines", line=dict(width=0),
-                                         hoverinfo="skip", showlegend=False), r, c)
-                fig.add_trace(go.Scatter(x=d.year, y=d.Q25, mode="lines", line=dict(width=0),
-                                         fill="tonexty", fillcolor=BAND, showlegend=False,
-                                         customdata=d.Q75,
-                                         hovertemplate="%{x}: Q25–Q75 %{y:,.1f} – %{customdata:,.1f} t<extra></extra>"),
-                              r, c)
-            fig.add_trace(go.Scatter(x=d.year, y=d["mean"], mode="lines",
-                                     line=dict(color=SERIES, width=2), showlegend=False,
-                                     hovertemplate="%{x}: mean %{y:,.1f} t<extra></extra>"), r, c)
-        fig.update_yaxes(rangemode="tozero", gridcolor="rgba(128,128,128,0.15)", ticksuffix=" t")
-        fig.update_xaxes(gridcolor="rgba(128,128,128,0.15)", showticklabels=True)
-        fig.update_layout(height=520, margin=dict(l=10, r=10, t=40, b=10), hovermode="closest")
-        return fig
-
-    st.plotly_chart(
-        small_multiples(nd.ENV_COMPARTMENTS, "All five combined"), width="stretch"
-    )
-    st.caption(
-        "Line = mean, shaded band = 25th–75th percentile of the model's simulations. "
-        "The distributions are skewed, so the mean can sit near or above the 75th percentile. "
-        "Bands for grouped categories are sums of per-flow percentiles (an approximation). "
-        "Each panel has its own y-axis unless you tick the box. "
-        + ("No sludge-treated-soil flow exists in the Ag dataset. " if material == "Ag" else "")
-    )
-
-    sludge_chart(fates, links)
-
-    with st.expander("Waste-system destinations (landfill, incineration, recycling, export)"):
-        st.plotly_chart(
-            small_multiples(nd.TECH_SINKS, "All five combined "), width="stretch"
-        )
+    with st.expander("Over time: how much reaches nature each year"):
+        left, right = st.columns([2, 1])
+        mode = left.radio("Show", ["Per year", "Cumulative since 2000"], horizontal=True,
+                          label_visibility="collapsed")
+        shared = right.checkbox("Same y-axis for all panels", value=False)
+        f = fates.copy()
+        if mode.startswith("Cumulative"):
+            f = f.sort_values("year")
+            for c in ("mean", "Q25", "Q75"):
+                if c in f.columns:
+                    f[c] = f.groupby("fate")[c].cumsum()
+        st.plotly_chart(small_multiples(f, nd.ENV_COMPARTMENTS, "All five combined", shared,
+                                        ENV_NODE, ENV_BAND), width="stretch")
         st.caption(
-            "“Eliminated” means the model counts the material as no longer present as a "
-            "nanomaterial (dissolved, chemically transformed or burned)."
+            "Line = mean, shaded band = 25th–75th percentile of the model's simulations. "
+            "The distributions are skewed, so the mean can sit near or above the 75th percentile. "
+            "Bands for grouped categories are sums of per-flow percentiles (an approximation). "
+            "Each panel has its own y-axis unless you tick the box. "
+            + ("No sludge-treated-soil flow exists in the Ag dataset. " if material == "Ag" else "")
         )
+        st.markdown("**Waste-system destinations** (landfill, incineration, recycling, export)")
+        st.plotly_chart(small_multiples(f, nd.TECH_SINKS, "All five combined ", shared,
+                                        GREY_LINE, GREY_BAND), width="stretch")
+        st.caption("“Eliminated” means the model counts the material as no longer present as a "
+                   "nanomaterial (dissolved, chemically transformed or burned).")
 
-    with st.expander(f"Table: all destinations in {year}"):
+    with st.expander("Sewage sludge on fields: how much each country spreads"):
+        sludge_chart(fates, links)
+
+    with st.expander("Details & sources"):
+        st.caption(
+            "Mean values of Empa's probabilistic model; hover a destination for its Q25–Q75 range. "
+            "~150 model nodes are grouped into these stages (see README and nano_data.py). "
+            "The sunscreen example is an illustration of one route; the model does not track single products."
+        )
+        st.markdown(f"**Table: all destinations in {year}**")
         t = fy.reindex([x for x in nd.FATES if x in fy.index]).reset_index()
         t.insert(1, "type", t.fate.map(lambda x: "environment" if x in nd.ENV_COMPARTMENTS else "waste system"))
         st.dataframe(
@@ -651,7 +701,6 @@ def sci(x: float) -> str:
 
 def detection_chart() -> None:
     """'Can anyone even see it?': predicted concentration vs. detection limit, log scale."""
-    st.subheader("Can anyone even see it?")
     if not DETECTION_FILE.exists():
         st.info("data/detection_vs_predicted.csv not found.")
         return
@@ -689,7 +738,7 @@ def detection_chart() -> None:
         # Predicted value: short bar, label outside.
         fig.add_trace(go.Bar(
             x=[r.predicted_value], y=[labels[1]], orientation="h",
-            marker_color=SERIES,
+            marker_color=ENV_NODE,
             text=[f"{sci(r.predicted_value)} {r.predicted_unit}"], textposition="outside",
             cliponaxis=False,
             customdata=[r.predicted_note],
@@ -712,21 +761,21 @@ def detection_chart() -> None:
         "magnitude. Whisker on the detection bar = range of reported detection limits. "
         "Bars on a log scale start at the left edge of the axis, so compare where they end."
     )
-    with st.expander("Sources for this chart"):
-        st.dataframe(
-            d[["material", "compartment", "predicted_value", "predicted_unit", "predicted_note",
-               "predicted_source", "detection_limit_low", "detection_limit_high",
-               "detection_unit", "detection_method", "detection_source", "gap_factor_approx"]],
-            hide_index=True, width="stretch",
-            column_config={"predicted_source": st.column_config.LinkColumn("predicted_source"),
-                           "detection_source": st.column_config.LinkColumn("detection_source")},
-        )
+    st.markdown("**Sources for this chart**")
+    st.dataframe(
+        d[["material", "compartment", "predicted_value", "predicted_unit", "predicted_note",
+           "predicted_source", "detection_limit_low", "detection_limit_high",
+           "detection_unit", "detection_method", "detection_source", "gap_factor_approx"]],
+        hide_index=True, width="stretch",
+        column_config={"predicted_source": st.column_config.LinkColumn("predicted_source"),
+                       "detection_source": st.column_config.LinkColumn("detection_source")},
+    )
 
 
 SIZE_FILE = Path(__file__).parent / "data" / "size_detection_limits.csv"
 SIZE_ORDER = ["Ag", "TiO2", "ZnO", "CNT"]
 SIZE_SETUPS = [("best", "best lab setup"), ("standard", "standard instrument")]
-INVISIBLE, INVISIBLE_SOME, DETECTABLE = "#555555", "#b0b0b0", "rgba(37,125,224,0.18)"
+INVISIBLE, INVISIBLE_SOME, DETECTABLE = "#555555", "#b0b0b0", "#ececec"
 
 
 def parse_size(v) -> tuple[float, float] | None:
@@ -740,7 +789,6 @@ def parse_size(v) -> tuple[float, float] | None:
 
 def size_chart() -> None:
     """'The size blind spot': part of the 0-100 nm range below the method's smallest detectable size."""
-    st.subheader("The size blind spot")
     if not SIZE_FILE.exists():
         st.info("data/size_detection_limits.csv not found.")
         return
@@ -799,31 +847,30 @@ def size_chart() -> None:
         "smaller than these sizes are invisible to it, and standard instruments miss a large part "
         "of the nano range."
     )
-    with st.expander("Sources for this chart"):
-        st.markdown(
-            "- **Best lab setup** (Ag 3.5 nm, TiO₂ 12.1 nm): Hadioui M, Knapp G, Azimzada A, "
-            "Jreije I, Frechette-Viens L, Wilkinson KJ (2019). *Lowering the Size Detection Limits "
-            "of Ag and TiO2 Nanoparticles by Single Particle ICP-MS.* Analytical Chemistry. "
-            "[PubMed](https://pubmed.ncbi.nlm.nih.gov/?term=Lowering+the+Size+Detection+Limits+of+Ag+and+TiO2+Nanoparticles+by+Single+Particle+ICP-MS)\n"
-            "- **Standard instrument** (21–80 nm, TiO₂ and ZnO): Lee S, Bi X, Reed RB, Ranville JF, "
-            "Herckes P, Westerhoff P (2014). *Nanoparticle size detection limits by single particle "
-            "ICP-MS for 40 elements.* Environ Sci Technol 48(17):10291–10300. "
-            "<https://doi.org/10.1021/es502422v>"
-        )
-        st.dataframe(
-            d.reset_index().replace({"material": nd.MATERIAL_LABEL}), hide_index=True, width="stretch",
-            column_config={"source_best": st.column_config.LinkColumn("source_best"),
-                           "source_standard": st.column_config.LinkColumn("source_standard")},
-        )
-
-
-def page_measured() -> None:
-    st.title("Predicted vs. routinely measured")
-    st.write(
-        "Left: how much the model says reaches each compartment. Right: whether our literature "
-        "search found **routine monitoring** of that nanomaterial there."
+    st.markdown("**Sources for this chart**")
+    st.markdown(
+        "- **Best lab setup** (Ag 3.5 nm, TiO₂ 12.1 nm): Hadioui M, Knapp G, Azimzada A, "
+        "Jreije I, Frechette-Viens L, Wilkinson KJ (2019). *Lowering the Size Detection Limits "
+        "of Ag and TiO2 Nanoparticles by Single Particle ICP-MS.* Analytical Chemistry. "
+        "[PubMed](https://pubmed.ncbi.nlm.nih.gov/?term=Lowering+the+Size+Detection+Limits+of+Ag+and+TiO2+Nanoparticles+by+Single+Particle+ICP-MS)\n"
+        "- **Standard instrument** (21–80 nm, TiO₂ and ZnO): Lee S, Bi X, Reed RB, Ranville JF, "
+        "Herckes P, Westerhoff P (2014). *Nanoparticle size detection limits by single particle "
+        "ICP-MS for 40 elements.* Environ Sci Technol 48(17):10291–10300. "
+        "<https://doi.org/10.1021/es502422v>"
+    )
+    st.dataframe(
+        d.reset_index().replace({"material": nd.MATERIAL_LABEL}), hide_index=True, width="stretch",
+        column_config={"source_best": st.column_config.LinkColumn("source_best"),
+                       "source_standard": st.column_config.LinkColumn("source_standard")},
     )
 
+
+def tab_measure() -> None:
+    """Tab 3: Can anyone measure it?"""
+    intro(
+        "For each material and each place in nature, we searched the published literature: "
+        "is it routinely monitored there, only studied in research, or is there no working method at all?"
+    )
     if not MEASUREMENT_FILE.exists():
         st.error("data/measurement_gap.csv not found.")
         return
@@ -840,20 +887,23 @@ def page_measured() -> None:
     n_routine = (df.measurement_status == "routine").sum()
     unmonitored = df.loc[df.measurement_status != "routine"]
     final_sinks = unmonitored[unmonitored.compartment != "wastewater & sewage sludge"]
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Material × compartment pairs routinely monitored", f"{n_routine} of {len(df)}")
+    c1, c2, c3 = st.columns([1.3, 1, 1])
+    c1.markdown(
+        f'<div class="hero">{n_routine} <span>of {len(df)}</span></div>'
+        '<div class="hero-label">material × compartment pairs routinely monitored</div>',
+        unsafe_allow_html=True,
+    )
     c2.metric("…with no working method found", f"{(df.measurement_status == 'no_method').sum()}")
     c3.metric(
         f"No routine monitoring found ({year})",
         fmt_t(final_sinks["predicted"].fillna(0).sum()),
         help="Predicted release to water, soil & air. Sum over all four materials of surface water "
-             "+ soil + air, for pairs where we found "
-             "no routine monitoring. Wastewater is excluded because it is a pathway, not a final destination; "
-             "subsurface and sediment are not in the table.",
+             "+ soil + air, for pairs where we found no routine monitoring. Wastewater is excluded "
+             "because it is a pathway, not a final destination; subsurface and sediment are not in the table.",
     )
 
     # Grid: compartments x materials
-    st.subheader("Is it measured? (all materials)")
+    st.subheader("Is it measured?")
     order = list(COMPARTMENT_TO_MODEL)
     grid = (
         df.pivot_table(index="compartment", columns="material", values="status_label", aggfunc="first")
@@ -864,68 +914,71 @@ def page_measured() -> None:
     )
     st.dataframe(grid.fillna("–"), width="stretch")
 
-    # Bar chart for the selected material
-    st.subheader(f"{nd.MATERIAL_NAMES[material]} in {year}: predicted amount vs. monitoring status")
+    takeaway(f"We found routine monitoring for {n_routine} of {len(df)} material–compartment pairs: "
+             "as far as we can tell, the model's predictions go unchecked in the field.")
+
     dm = df[df.material == material].copy()
     dm["order"] = dm.compartment.map({c: i for i, c in enumerate(order)})
     dm = dm.sort_values("order", ascending=False)
-    has_pred = dm.predicted.notna()
-    fig = go.Figure(go.Bar(
-        x=dm.predicted.fillna(0),
-        y=[c + " (pathway)" if c == "wastewater & sewage sludge" else c for c in dm.compartment],
-        orientation="h",
-        marker=dict(color=[STATUS_COLOR.get(s, GREY_NODE) for s in dm.measurement_status],
-                    opacity=[0.45 if c == "wastewater & sewage sludge" else 1.0 for c in dm.compartment]),
-        text=[f"{fmt_t(v)}  ·  {lab}" if ok else f"no model value  ·  {lab}"
-              for v, lab, ok in zip(dm.predicted.fillna(0), dm.status_label, has_pred)],
-        textposition="outside",
-        cliponaxis=False,
-        customdata=[MODEL_NOTE.get(c, "") for c in dm.compartment],
-        hovertemplate="%{y}: %{x:,.1f} t/yr<br>%{customdata}<extra></extra>",
-        error_x=dict(
-            type="data", symmetric=False,
-            array=(dm.pred_Q75 - dm.predicted).clip(lower=0).fillna(0),
-            arrayminus=(dm.predicted - dm.pred_Q25).clip(lower=0).fillna(0),
-            color="rgba(128,128,128,0.8)", thickness=1.2, width=4,
-        ),
-    ))
-    xmax = float((dm[["predicted", "pred_Q75"]].max(axis=1)).max() or 1)
-    fig.update_layout(
-        height=110 + 55 * len(dm), margin=dict(l=10, r=10, t=10, b=10),
-        xaxis=dict(title="tonnes per year (model mean; whiskers Q25–Q75)",
-                   range=[0, xmax * 1.9], gridcolor="rgba(128,128,128,0.15)"),
-    )
-    st.plotly_chart(fig, width="stretch")
-    st.caption(
-        "Model mapping: " + "; ".join(f"**{k}** → {v}" for k, v in MODEL_NOTE.items()) + "."
-    )
 
-    detection_chart()
-    size_chart()
+    with st.expander(f"{nd.MATERIAL_NAMES[material]} in {year}: predicted amount vs. monitoring status"):
+        has_pred = dm.predicted.notna()
+        fig = go.Figure(go.Bar(
+            x=dm.predicted.fillna(0),
+            y=[c + " (pathway)" if c == "wastewater & sewage sludge" else c for c in dm.compartment],
+            orientation="h",
+            marker=dict(color=[STATUS_COLOR.get(s, GREY_NODE) for s in dm.measurement_status],
+                        opacity=[0.45 if c == "wastewater & sewage sludge" else 1.0 for c in dm.compartment]),
+            text=[f"{fmt_t(v)}  ·  {lab}" if ok else f"no model value  ·  {lab}"
+                  for v, lab, ok in zip(dm.predicted.fillna(0), dm.status_label, has_pred)],
+            textposition="outside",
+            cliponaxis=False,
+            customdata=[MODEL_NOTE.get(c, "") for c in dm.compartment],
+            hovertemplate="%{y}: %{x:,.1f} t/yr<br>%{customdata}<extra></extra>",
+            error_x=dict(
+                type="data", symmetric=False,
+                array=(dm.pred_Q75 - dm.predicted).clip(lower=0).fillna(0),
+                arrayminus=(dm.predicted - dm.pred_Q25).clip(lower=0).fillna(0),
+                color="rgba(128,128,128,0.8)", thickness=1.2, width=4,
+            ),
+        ))
+        xmax = float((dm[["predicted", "pred_Q75"]].max(axis=1)).max() or 1)
+        fig.update_layout(
+            height=110 + 55 * len(dm), margin=dict(l=10, r=10, t=10, b=10),
+            xaxis=dict(title="tonnes per year (model mean; whiskers Q25–Q75)",
+                       range=[0, xmax * 1.9], gridcolor="rgba(128,128,128,0.15)"),
+        )
+        st.plotly_chart(fig, width="stretch")
+        st.caption("Bar colour = monitoring status. Model mapping: "
+                   + "; ".join(f"**{k}** → {v}" for k, v in MODEL_NOTE.items()) + ".")
 
-    # Evidence table
-    st.subheader(f"Evidence for {nd.MATERIAL_NAMES[material]}")
-    cols = ["compartment", "status_label", "confidence", "best_method", "main_obstacle", "evidence", "source"]
-    st.dataframe(
-        dm.sort_values("order")[[c for c in cols if c in dm.columns]],
-        hide_index=True, width="stretch",
-        column_config={
-            "status_label": "status",
-            "source": st.column_config.LinkColumn("source"),
-        },
-    )
-    st.caption(
-        "Status, method and obstacle come from our own literature search (data/measurement_gap.csv); "
-        "“confidence” is how sure we are of that assessment. Absence of evidence in our search is not "
-        "proof that nobody measures it."
-    )
+    with st.expander("Can anyone even see it? Detection limits vs. predicted concentrations"):
+        detection_chart()
+
+    with st.expander("The size blind spot: particles too small to detect"):
+        size_chart()
+
+    with st.expander(f"Evidence table for {nd.MATERIAL_NAMES[material]}"):
+        cols = ["compartment", "status_label", "confidence", "best_method", "main_obstacle", "evidence", "source"]
+        st.dataframe(
+            dm.sort_values("order")[[c for c in cols if c in dm.columns]],
+            hide_index=True, width="stretch",
+            column_config={"status_label": "status", "source": st.column_config.LinkColumn("source")},
+        )
+
+    with st.expander("Details & sources"):
+        st.caption(
+            "Status, method and obstacle come from our own literature search (data/measurement_gap.csv, "
+            "compiled with Claude chat and reviewed by Eva); “confidence” is how sure we are of that "
+            "assessment. It was a quick search, not a systematic review: absence of evidence in our "
+            "search is not proof that nobody measures it."
+        )
 
 
-# ------------------------------------------------------------------ page 3
-def page_about() -> None:
-    st.title("About the data")
-    st.markdown(
-        f"""
+def about_section() -> None:
+    with st.expander("About the data and methods"):
+        st.markdown(
+            f"""
 {DATA_CITATION}
 
 **What the model is.** Empa's *dynamic probabilistic material flow analysis* estimates, year by
@@ -939,12 +992,20 @@ one of {len(nd.FATES)} destinations. In-use stock = what goes into products minu
 that year. Nothing is re-modelled: all numbers come from the published files.
 
 **What it is not.** These are estimates from a model, not measured concentrations.
-Units are not stated in the Zenodo files; we label them tonnes per year, as in the paper.
+Europe (EU) as a whole, model years 2000–2020. Units are not stated in the Zenodo files; we label
+them tonnes per year, as in the paper. Stage grouping rules: see nano_data.py → stage_of() and fate_of().
 """
-    )
-    st.caption("Stage grouping rules: see nano_data.py → stage_of() and fate_of().")
+        )
 
 
-{"Where it goes": page_flows, "Measured?": page_measured, "About the data": page_about}[page]()
+tab1, tab2, tab3 = st.tabs(["How does it get in?", "Where does it end up?", "Can anyone measure it?"])
+with tab1:
+    tab_get_in()
+with tab2:
+    tab_end_up()
+with tab3:
+    tab_measure()
+
 st.divider()
+about_section()
 st.caption(DATA_CITATION)

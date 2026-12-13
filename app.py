@@ -359,6 +359,16 @@ def rnano_summary() -> pd.DataFrame:
     return pd.DataFrame(rows).set_index("material")
 
 
+# Notes shown under a material's R-Nano box.
+RNANO_NOTES = {
+    "Ag": (
+        "**Low declared amount ≠ little nanosilver in use.** Possible reasons: under-declaration "
+        "(ANSES found most declaration data unusable), and nanosilver in imported finished products "
+        "may not be declared as a substance. This gap is part of the blind spot."
+    ),
+}
+
+
 def rnano_boxes() -> None:
     """'Declared in France (R-Nano)': one small box per material."""
     st.subheader("Declared in France (R-Nano)")
@@ -371,18 +381,20 @@ def rnano_boxes() -> None:
             st.markdown(f"**{nd.MATERIAL_NAMES[m]}**")
             if m not in s.index or not s.loc[m, "listed"]:
                 st.markdown("*not listed*")
-                continue
-            r = s.loc[m]
-            st.markdown(f"#### {r['band']}")
-            st.caption(f"declared tonnage band, France 2024 · registry name: {r['registry_name']}")
-            products = [u for u, c in r["uses"] if c.startswith("PC")]
-            articles = [u for u, c in r["uses"] if c.startswith("AC")]
-            if products:
-                st.markdown(f"**In products:** {'; '.join(products)}")
-            if articles:
-                st.markdown(f"**In articles:** {'; '.join(articles)}")
-            if not products and not articles:
-                st.markdown("*No standard product or article category declared.*")
+            else:
+                r = s.loc[m]
+                st.markdown(f"#### {r['band']}")
+                st.caption(f"declared tonnage band, France 2024 · registry name: {r['registry_name']}")
+                products = [u for u, c in r["uses"] if c.startswith("PC")]
+                articles = [u for u, c in r["uses"] if c.startswith("AC")]
+                if products:
+                    st.markdown(f"**In products:** {'; '.join(products)}")
+                if articles:
+                    st.markdown(f"**In articles:** {'; '.join(articles)}")
+                if not products and not articles:
+                    st.markdown("*No standard product or article category declared.*")
+        if m in RNANO_NOTES:
+            col.info(RNANO_NOTES[m], icon="ℹ️")
     st.caption(
         "**Tonnage bands for France only**, not exact amounts and not EU totals: they are not "
         "directly comparable with the Empa model's EU tonnages above. Uses = standard REACH product "

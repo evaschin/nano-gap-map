@@ -160,6 +160,14 @@ Hackathon rule: declare which AI tools were used and how.
   headless browser. A parallel Claude Code session added the "Who else / What's missing / What it
   can't do" cards to tab 1.
 
+### Sun 13 Dec 2026, about 17:30-18:00 Berlin time: demo video
+
+- Claude Code wrote the narration script (`video/script.md`) and the recording code
+  (`video/make_voiceover.ps1`, `video/make_video.py`). The voice is Windows' built-in
+  text-to-speech (Microsoft Zira). The video is an automated screen recording of the real
+  dashboard in Microsoft Edge (Playwright), with a drawn cursor and captions added to the page
+  during recording; ffmpeg joined picture and voice.
+
 Human decisions (Eva): project idea and scope, choice of dataset, and review of the monitoring
 assessment in `data/measurement_gap.csv` and the detection-limit comparison in
 `data/detection_vs_predicted.csv` (both compiled with Claude chat).

@@ -145,6 +145,21 @@ Hackathon rule: declare which AI tools were used and how.
   model's main prediction to test, and the R-Nano declaration, all computed from the data
   (e.g. ZnO: bathing waters; CNT: air near factories; silver: streams below sewer overflows).
 
+### Sun 13 Dec 2026, about 17:00–17:20 Berlin time
+
+- Eva reviewed the dashboard and asked for: less explicit "blind spot" naming, context on the
+  headlines and the problem, background on each material, a text-first structure, working
+  controls, a simpler Sankey with interpretation, honest wording on the monitoring search, and
+  sources for "What would help". Claude Code ran web searches to find and check the sources
+  (Royal Society 2004, Benn & Westerhoff 2008, Kaegi 2008, Kim 2010, Kiser 2009, Westerhoff 2011,
+  Gondikas 2014, Dahm 2012, Nowack 2015, EFSA 2021, EU sludge directive and its 2023
+  evaluation); it read abstracts and summaries, not all full texts. It wrote the new "The
+  problem" tab, the material cards, the "main pathways" Sankey (each pathway followed through the
+  model's stages using the model's own proportions) and the box explaining how the monitoring
+  table was made. It tested all tabs, materials, years and every button, slider and card with a
+  headless browser. A parallel Claude Code session added the "Who else / What's missing / What it
+  can't do" cards to tab 1.
+
 Human decisions (Eva): project idea and scope, choice of dataset, and review of the monitoring
 assessment in `data/measurement_gap.csv` and the detection-limit comparison in
 `data/detection_vs_predicted.csv` (both compiled with Claude chat).

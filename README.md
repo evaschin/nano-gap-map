@@ -28,43 +28,47 @@ that tests whether the predictions are right.** This app puts both facts on one 
 ## What the app shows
 
 The main version is a single-page **HTML dashboard** (`dashboard/index.html`): open it in any
-browser, no installation needed. It follows nano-TiO₂ through five tabs, each with one main
-chart or message, a one-line takeaway, and details and sources in expandable sections:
-**After the headlines** (items 6–7), **Down the drain** (items 1, 2, 5), **Is it measured?**
-(items 3, 4, 8), **What would help** (our four suggestions) and **About the data and the model**
+browser, no installation needed. It has six tabs and starts with text, not charts:
+**The problem** (what made the headlines in the 2000s, what happened after, why it matters,
+a short card on each of the four materials: why it's used and how it gets out, with sources),
+**Attention faded, use grew** (items 6–7), **Where it ends up** (items 1, 2, 5), **Is it measured?**
+(items 3, 4, 8, plus a box on how the monitoring table was made and what it can't show),
+**What would help** (five suggestions, each with published sources) and **About the data**
 (what the model is, what it can't tell us, all sources).
-Buttons at the top pick the material and year. The earlier Streamlit version (`app.py`) shows
+Buttons at the top pick the material and year; they only appear on tabs where they change something. The earlier Streamlit version (`app.py`) shows
 the same data and still runs.
 
-1. **Where it goes:** a Sankey diagram from production → manufacturing → products → wastewater /
-   waste systems → final destinations (surface water, soil, sludge-treated soil, subsurface, air,
-   landfill, incineration, recycling, export), for each material and any year 2000–2020.
+1. **Where it goes:** a Sankey diagram, for each material and any year 2000–2020. The default
+   "main pathways" view has three columns: what enters Europe → how it gets out (released at
+   factories, down the drain, released directly during use, thrown away, stays in products) →
+   where it ends up. Each pathway is followed through the model's stages using the model's own
+   proportions. A text below names the main pathways. "All stages" shows the detailed model view.
 2. **Over time:** how much reaches each environmental compartment per year (or cumulatively),
    with the model's 25th–75th percentile range.
-3. **Measured?** (main view of the third tab): the model's predicted amounts next to our literature assessment of whether
+3. **Measured?** (main view of the fourth tab): the model's predicted amounts next to our quick (about one hour, not systematic) search on whether
    each material is monitored in each compartment, with the best available method, the main
    obstacle and a source.
-4. **Can anyone even see it?** (third tab): for carbon nanotubes, the predicted
+4. **Can anyone even see it?** (fourth tab): for carbon nanotubes, the predicted
    concentration next to the best published detection limit, on a log scale. In sludge-treated
    soil the detection limit is about **10,000,000×** higher than the predicted concentration; in
    air about **1,000×**. These predictions come from a **Denmark** model, not the EU model above.
-5. **Where sewage sludge goes on fields** (second tab): the share of sewage sludge
+5. **Where sewage sludge goes on fields** (third tab): the share of sewage sludge
    each country spreads on agricultural land, plus compost and other applications (Eurostat,
    latest year per country), with **Austria** highlighted: **26%** agricultural + **20%**
    compost & other in 2024. Countries range from 0% (e.g. Netherlands, Switzerland) to 97%
    (Estonia). For TiO₂, sludge-treated soil is the model's largest environmental destination
    (48% of environmental releases, 2000–2020). But the model uses **one EU-wide split** (about
    53% of sludge to soil in 2020), shown as a dashed line.
-6. **After the headlines** (main chart of the first tab): Google Trends search interest in
+6. **After the headlines** (main chart of the second tab): Google Trends search interest in
    "nanotechnology" (yearly average) above the modelled amount of each nanomaterial entering
    Europe, 2004–2020. Search interest fell from 78 to 10 (−87%) while each material grew about
    20–24×. Two panels on a shared year axis; the amounts are on a log scale, so all four
    materials stay visible.
-7. **Declared in France (R-Nano)** (first tab): one box per material with the tonnage
+7. **Declared in France (R-Nano)** (second tab): one box per material with the tonnage
    band declared to France's nano registry for 2024 and the declared product and article
    categories. TiO₂ 1,000–10,000 t, ZnO 100–1,000 t, CNT 1–10 t, silver 1–10 kg (declared only as
    a laboratory chemical).
-8. **The size blind spot** (third tab): on the 0–100 nm nanomaterial range, the part below
+8. **The size blind spot** (fourth tab): on the 0–100 nm nanomaterial range, the part below
    the smallest particle size single-particle ICP-MS can detect, for the best lab setup (Ag
    3.5 nm, TiO₂ 12.1 nm) and a standard instrument (21–80 nm). Rows without data are left empty
    and marked "no data found" (CNT: the method measures metals, not carbon).

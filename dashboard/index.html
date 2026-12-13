@@ -1019,7 +1019,7 @@ function section3() {
   $("h0").innerHTML = `${nR} <small>of ${G.length}</small>`;
   const noSrc = G.filter(r => !r.source), conf = k => G.filter(r => r.confidence === k).length;
   $("srcCount").textContent = `${G.length - noSrc.length} of the ${G.length} rows cite one key source each (some are summaries rather than ` +
-    `the original paper). For ${noSrc.length} rows we found no relevant study at all and wrote that down. We rated our own confidence ` +
+    `the original paper). For ${noSrc.length} rows we cite no source: we found no field measurement and wrote that down. We rated our own confidence ` +
     `as high for ${conf("high")}, medium for ${conf("medium")} and low for ${conf("low")} rows.`;
   $("h1").textContent = nN;
   $("h2").textContent = fmtT(unmon);

@@ -50,7 +50,7 @@
   #yearOut { font-weight: 700; font-variant-numeric: tabular-nums; margin-left: 6px; }
   .hint { font-size: 12.5px; color: var(--faint); }
   nav.tabs { display: flex; gap: 4px; width: 100%; margin-top: 6px; overflow-x: auto; }
-  nav.tabs a { text-decoration: none; color: var(--muted); padding: 12px 16px 13px; font-weight: 600; font-size: 15.5px;
+  nav.tabs a { text-decoration: none; color: var(--muted); padding: 12px 11px 13px; font-weight: 600; font-size: 15.5px;
                border-bottom: 3px solid transparent; white-space: nowrap; }
   nav.tabs a .n { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 50%;
                   background: #e7e5e0; color: var(--muted); font-size: 12.5px; margin-right: 8px; }
@@ -770,32 +770,37 @@ function sankeySimple() {
   const destTot = {};
   for (const r of ROUTES) for (const [n, v] of Object.entries(routes[r])) destTot[groupDest(n)] = (destTot[groupDest(n)] || 0) + v;
   if (stock > 0) destTot[D.stock_node] = stock;
-  const order = [...D.env, D.stock_node, "Eliminated (dissolved/transformed/burned)", "Landfill", "Recycling, export, septic sludge"];
+  const order = ["Sludge-treated soil", "Surface water", "Subsurface", "Natural & urban soil", "Air", D.stock_node,
+                 "Eliminated (dissolved/transformed/burned)", "Landfill", "Recycling, export, septic sludge"];
   const dests = order.filter(n => (destTot[n] || 0) >= SMALL * total);
-  const rts = ROUTES.filter(r => sum(Object.values(routes[r])) >= SMALL * total);
+  const STAY = "Stays in products";
+  routes[STAY] = { [D.stock_node]: stock };
+  const rts = [ROUTES[1], ROUTES[2], STAY, ROUTES[3], ROUTES[0]].filter(r => sum(Object.values(routes[r])) >= SMALL * total);
   const nodes = ["Entering Europe", ...rts, ...dests];
   const id = n => nodes.indexOf(n);
   const links = [];
   rts.forEach(r => links.push([0, id(r), sum(Object.values(routes[r]))]));
-  if (dests.includes(D.stock_node)) links.push([0, id(D.stock_node), stock]);
   for (const r of rts) {
     const g = {};
     for (const [n, v] of Object.entries(routes[r])) g[groupDest(n)] = (g[groupDest(n)] || 0) + v;
     for (const [n, v] of Object.entries(g)) if (dests.includes(n) && v >= 0.001 * total) links.push([id(r), id(n), v]);
   }
   const val = n => n === "Entering Europe" ? total : rts.includes(n) ? sum(Object.values(routes[n])) : destTot[n];
-  const col = n => D.env.includes(n) ? C.env : n === D.stock_node ? C.stock : "#bdbdbd";
+  const col = n => D.env.includes(n) ? C.env : n === D.stock_node || n === STAY ? C.stock : "#bdbdbd";
   const lcol = n => D.env.includes(n) ? "rgba(244,114,48,0.50)" : n === D.stock_node ? "rgba(37,125,224,0.30)" : "rgba(170,170,170,0.25)";
   const xs = nodes.map(n => n === "Entering Europe" ? 0.001 : rts.includes(n) ? 0.4 : 0.999);
   const ys = nodes.map(() => 0);
-  const place = list => { const T = sum(list.map(val)) || 1; let c = 0;
-    list.forEach(n => { const h = val(n) / T; ys[id(n)] = Math.min(0.97, Math.max(0.03, (c + h / 2) * 0.9 + 0.05)); c += h; }); };
+  // stack nodes like Plotly does: same tonnes-to-height scale in every column, fixed gap between nodes, column centred
+  const pf = 14 / 480, nMax = Math.max(rts.length, dests.length), scale = 1 - (nMax - 1) * pf;
+  const place = list => { const hs = list.map(n => val(n) / total * scale);
+    let c = (1 - sum(hs) - (list.length - 1) * pf) / 2;
+    list.forEach((n, k) => { ys[id(n)] = c + hs[k] / 2; c += hs[k] + pf; }); };
   place(["Entering Europe"]); place(rts); place(dests);
   const labels = nodes.map(n => `${short(n)}  ${fmtT(val(n))}`);
   Plotly.react("ch-sankey", [{
     type: "sankey", arrangement: "snap", valueformat: ",.0f", valuesuffix: " t",
     domain: { x: [0, 1], y: [0, 0.94] },
-    node: { label: labels, x: xs, y: ys, pad: 22, thickness: 20, line: { width: 0 }, color: nodes.map(col),
+    node: { label: labels, x: xs, y: ys, pad: 14, thickness: 20, line: { width: 0 }, color: nodes.map(col),
             hovertemplate: "<b>%{label}</b><extra></extra>" },
     link: { source: links.map(l => l[0]), target: links.map(l => l[1]), value: links.map(l => l[2]),
             color: links.map(l => lcol(nodes[l[1]])),
@@ -1231,10 +1236,10 @@ document.querySelectorAll("#tabs a").forEach(a => a.addEventListener("click", e 
   e.preventDefault(); history.replaceState(null, "", "#" + a.dataset.tab); showTab(a.dataset.tab);
   const top = document.querySelector(".bar").offsetTop; if (window.scrollY > top) window.scrollTo({ top });
 }));
+window.addEventListener("hashchange", () => {  // in-text links such as "Details in tab 6"
+  showTab(location.hash.slice(1)); window.scrollTo({ top: document.querySelector(".bar").offsetTop });
+});
 syncControls(); renderText(); showTab(location.hash.slice(1));
 </script>
 </body>
 </html>
-window.addEventListener("hashchange", () => {  // in-text links such as "Details in tab 6"
-  showTab(location.hash.slice(1)); window.scrollTo({ top: document.querySelector(".bar").offsetTop });
-});

@@ -87,6 +87,13 @@ Hackathon rule: declare which AI tools were used and how.
   Hadioui et al. 2019, Analytical Chemistry). Claude Code replaced the earlier summary-page links
   in `data/size_detection_limits.csv`, the chart's sources section and the README.
 
+### Sun 13 Dec 2026, about 14:45–14:50 Berlin time
+
+- Eva asked for a README review pass for judges (her list of fixes). Claude Code softened
+  absolute claims to "we found no …", removed sediment accumulation as a model claim, explained
+  the 42% vs 48% figures (recomputed from the data), added a data licence line, used TiO₂
+  consistently, and added a screenshot of the Measured? page (`docs/screenshot.png`).
+
 Human decisions (Eva): project idea and scope, choice of dataset, and review of the monitoring
 assessment in `data/measurement_gap.csv` and the detection-limit comparison in
 `data/detection_vs_predicted.csv` (both compiled with Claude chat).

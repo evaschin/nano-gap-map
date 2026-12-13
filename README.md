@@ -2,6 +2,8 @@
 
 **Where engineered nanomaterials go in Europe, and whether anyone actually measures them there.**
 
+![The Measured? page: 0 of 20 material × compartment pairs routinely monitored](docs/screenshot.png)
+
 A small Streamlit app built in 24 h for the Blind Spot Hackathon (theme: *After the headlines*).
 
 > ⚠️ Everything in the flow charts is a **model prediction, not a measurement**. That is exactly the point.
@@ -18,8 +20,8 @@ products, and washed, worn, thrown away and burned.
 
 Researchers can estimate where they end up. The best estimates come from Empa's
 *dynamic probabilistic material flow model*. But these estimates sit in CSV files on
-Zenodo, and for most material/compartment pairs, **nobody routinely measures whether the
-predictions are right.** This app puts both facts on one screen.
+Zenodo, and for the material/compartment pairs we checked, **we found no routine measurement
+that tests whether the predictions are right.** This app puts both facts on one screen.
 
 ## What the app shows
 
@@ -57,8 +59,11 @@ predictions are right.** This app puts both facts on one screen.
    and marked "no data found" (CNT: the method measures metals, not carbon).
 
 Example (nano-TiO₂, 2020, model means): about **107,600 t** entered the European system,
-about **44,900 t (42%)** went directly into air, surface water or soil, and about **36,200 t**
-was added to products still in use (to be released in later years). In our assessment, **0 of 20**
+about **44,900 t (42%)** ended up in the environment (air, surface water, soil, subsurface), and
+about **36,200 t** was added to products still in use (to be released in later years). The two
+percentages in this README measure different things: 42% is the share of the 2020 inflow that
+reached the environment by any route; the 48% in item 5 is the share of *those environmental
+releases* that ended up in sludge-treated soil (2000–2020). In our assessment, **0 of 20**
 material × compartment pairs are routinely monitored, and 7 have no working method at all.
 
 ## Why it matters
@@ -66,12 +71,14 @@ material × compartment pairs are routinely monitored, and 7 have no working met
 - **Scale:** the model puts tens of thousands of tonnes per year of nano-TiO₂ into European
   surface water, soil and subsurface. Its largest single final destination (about 22,000 t in 2020)
   is soil treated with sewage sludge.
-- **Accumulation:** soil and sediment do not flush. The cumulative view in the app shows what has
-  built up since 2000. In 2020, roughly 27–34% of each year's production of Ag, TiO₂ and ZnO
+- **Accumulation:** soil does not flush. The cumulative view in the app shows what has built up in
+  soil since 2000. (Accumulation in sediment is expected from the literature but is not modelled
+  here: the model stops at surface water.) In 2020, roughly 27–34% of each year's production of Ag, TiO₂ and ZnO
   (70% for CNT) was added to products still in use, to be released later.
 - **No feedback loop:** environmental regulation works by *measuring* and comparing against
-  limits. Where no routine method exists, there is no measurement, so there is no limit and no
-  enforcement. Models stay unvalidated, and the topic stays invisible once the headlines stop.
+  limits. Where no routine method exists, there is no measurement; we found no nano-specific
+  environmental limits, and no routine field validation of these models. The topic stays
+  invisible once the headlines stop.
 
 ## Who else works on this
 
@@ -88,10 +95,10 @@ material × compartment pairs are routinely monitored, and 7 have no working met
 - **German Environment Agency (UBA):** 2019 report on methods for detecting nanomaterials in
   environmental compartments.
 - **Analytical research groups** (e.g. single-particle ICP-TOFMS work on telling engineered from
-  natural TiO2; NIST work on carbon nanotube quantification): develop measurement methods.
+  natural TiO₂; NIST work on carbon nanotube quantification): develop measurement methods.
 
-**What's missing:** nobody puts the predicted flows and the measurement status side by side per
-material and compartment in one public tool. That's what Nano Blind Spot does.
+**What's missing:** we found no public tool that puts the predicted flows and the measurement status side by side per
+material and compartment. That's what Nano Blind Spot does.
 
 **What we searched (13 Dec 2026):** web searches for EU nanomaterial monitoring programmes, the
 EU Observatory for Nanomaterials (EUON), France's R-Nano registry, national nano registries (via
@@ -105,7 +112,7 @@ systematic review. "No field measurement found" means we didn't find one, not th
 
 ## Why 24 h is enough
 
-The hard science already exists and is open. The model results have been public since 2019.
+The models and data already exist and are open. The model results have been public since 2019.
 What was missing is small and concrete: reading ~5,000 rows of raw model output, grouping ~150
 model nodes into something a person can read, and putting it next to a monitoring check. That
 fits in a day. Solving the monitoring gap itself (new methods, monitoring programmes) does not,
@@ -155,6 +162,10 @@ and we don't claim to.
   Standard instrument (21–80 nm, TiO₂ and ZnO): Lee S, Bi X, Reed RB, Ranville JF, Herckes P,
   Westerhoff P (2014). *Nanoparticle size detection limits by single particle ICP-MS for 40
   elements.* Environ Sci Technol 48(17):10291–10300. <https://doi.org/10.1021/es502422v>
+
+**Licence of the data files:** `data/measurement_gap.csv`, `data/detection_vs_predicted.csv` and
+`data/size_detection_limits.csv` are shared under **CC BY 4.0**. Data derived from the Empa model
+(Zenodo) stays under **CC BY-SA 4.0**, as required by its licence.
 
 ## How it works
 

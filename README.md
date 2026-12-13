@@ -55,24 +55,33 @@ material × compartment pairs are routinely monitored, and 7 have no working met
 
 ## Who else works on this
 
-- **Empa (Swiss Federal Laboratories for Materials Science and Technology), Nowack group:** they
-  built the material flow models used here. This app adds nothing to their science; it makes
-  their published results explorable and sets them against the monitoring gap.
-- **EU research projects**, e.g. **NanoFASE** (Horizon 2020, which funded this dataset): fate and
-  exposure modelling of nanomaterials.
-- **Regulators and registries:** the **EU Observatory for Nanomaterials (EUON, run by ECHA)**,
-  nanoform-specific REACH information requirements (since 2020), and national nano registries
-  (e.g. France, Belgium, Denmark). These track what is placed *on the market*, not what is
-  found *in the environment*.
-- **Analytical chemistry groups** developing single-particle ICP-MS / ICP-TOFMS, electron
-  microscopy and thermal methods (see the sources in `data/measurement_gap.csv`).
+- **Empa (Swiss Federal Laboratories, Bernd Nowack's group):** builds the probabilistic material
+  flow models our app visualises. They predict where nanomaterials go; they don't measure it in
+  the field.
+- **EU Observatory for Nanomaterials (EUON, run by ECHA):** lists nanomaterials on the EU market
+  and commissions studies, including one on how hard it is to detect carbon-based nanomaterials
+  in the environment. Its REACH nano data has been frozen since May 2023.
+- **ANSES (France):** runs R-Nano, the national nano registry; it found most characterisation data
+  in declarations unusable.
+- **NanoTrust (Austrian Academy of Sciences, ITA):** risk-governance research on nanomaterials
+  since 2007.
+- **German Environment Agency (UBA):** 2019 report on methods for detecting nanomaterials in
+  environmental compartments.
+- **Analytical research groups** (e.g. single-particle ICP-TOFMS work on telling engineered from
+  natural TiO2; NIST work on carbon nanotube quantification): develop measurement methods.
 
-**What we found missing:** a place where predicted environmental flows and actual monitoring
-status are visible side by side. In our search, none of the 20 material × compartment pairs has
-routine environmental monitoring.
+**What's missing:** nobody puts the predicted flows and the measurement status side by side per
+material and compartment in one public tool. That's what Nano Blind Spot does.
 
-**What we searched:** _TODO (Eva): list search terms, databases (e.g. Google Scholar, PubMed,
-EU monitoring programmes) and dates, so judges can check the neglectedness claim._
+**What we searched (13 Dec 2026):** web searches for EU nanomaterial monitoring programmes, the
+EU Observatory for Nanomaterials (EUON), France's R-Nano registry, national nano registries (via
+the NanoTrust dossier), and detection methods per material: "single particle ICP-MS TiO2 surface
+water natural background", "silver nanoparticles sewage sludge field study Ag2S", "carbon
+nanotubes quantification environmental samples", "ZnO nanoparticles environmental detection",
+plus predicted concentrations for CNT (Danish EPA report) and Eurostat sewage sludge data.
+Databases/sites: EUON (euon.echa.europa.eu), Zenodo, PubMed Central, RSC journals,
+Umweltbundesamt, Danish EPA, Eurostat. Limitation: this was a quick search (~1 hour), not a
+systematic review. "No field measurement found" means we didn't find one, not that none exists.
 
 ## Why 24 h is enough
 
@@ -91,7 +100,8 @@ and we don't claim to.
   [doi:10.5281/zenodo.3458969](https://doi.org/10.5281/zenodo.3458969),
   licence **CC BY-SA 4.0**. Files are included unchanged in `Downloaded Data/Zenodo/`.
   Any data derived from them in this app is shared under the same licence.
-- **Monitoring status:** `data/measurement_gap.csv`, our own assessment from a literature search.
+- **Monitoring status:** `data/measurement_gap.csv`, compiled with Claude (chat) from published
+  sources and reviewed by Eva.
   Each row lists method, obstacle, evidence and a source link.
 - **Detection limits vs. predicted concentrations:** `data/detection_vs_predicted.csv`.
   Predicted concentrations: Gottschalk et al., report for the Danish EPA (2015),
@@ -154,7 +164,10 @@ None. All code was written during the hackathon. The data files are third-party 
 - **Claude Code (Claude Opus 5.5)** in VS Code: inspected the CSV structure, wrote `nano_data.py`
   and `app.py`, ran automated checks (every page × material × year) and screenshots, fixed bugs,
   and drafted this README. All numbers quoted here were produced by running the code on the data.
-- **Claude (chat):** _TODO (Eva): describe what you used it for, e.g. the literature search
-  behind `data/measurement_gap.csv`._
+- **Claude (chat, claude.ai):** narrowing the idea, finding the data sources (Empa/Zenodo, EUON,
+  R-Nano, Danish EPA, Eurostat), researching and compiling `data/measurement_gap.csv` and
+  `data/detection_vs_predicted.csv` with sources, planning the schedule, and step-by-step help
+  with setup (GitHub login, downloads). The judgements in the gap file were made by Claude from
+  published sources and reviewed by me.
 
 Details and a running log: [AI_USE.md](AI_USE.md).

@@ -5,7 +5,11 @@ Hackathon rule: declare which AI tools were used and how.
 ## Tools
 
 - **Claude Code** (Anthropic, model Claude Opus 5.5), running in VS Code.
-- **Claude** (chat, claude.ai): _TODO (Eva): add what you used it for._
+- **Claude** (chat, claude.ai): narrowing the idea, finding the data sources (Empa/Zenodo, EUON,
+  R-Nano, Danish EPA, Eurostat), researching and compiling `data/measurement_gap.csv` and
+  `data/detection_vs_predicted.csv` with sources, planning the schedule, and step-by-step help
+  with setup (GitHub login, downloads). The judgements in the gap file were made by Claude from
+  published sources and reviewed by me.
 
 ## Log
 
@@ -19,7 +23,7 @@ Hackathon rule: declare which AI tools were used and how.
 - Claude Code wrote `nano_data.py` (loading, grouping into stages, destinations) and verified
   that all stages balance for every material and year.
 - Claude Code wrote `app.py` (Sankey, compartment trends with Q25–Q75, Measured? page).
-- Eva supplied `data/measurement_gap.csv` (her own literature assessment); Claude Code adapted
+- Eva supplied `data/measurement_gap.csv` (compiled with Claude chat from published sources, reviewed by Eva); Claude Code adapted
   the Measured? page to its columns.
 - Claude Code tested every page × material × year with Streamlit's AppTest, took screenshots
   with headless Edge, fixed a crash (no Ag sludge-soil data) and Sankey layout loops, and
@@ -40,5 +44,6 @@ Hackathon rule: declare which AI tools were used and how.
   Measured? page with a note that the predictions come from a Denmark model, re-ran all checks
   and screenshots, and updated the README.
 
-Human decisions (Eva): project idea and scope, choice of dataset, the monitoring assessment in
-`data/measurement_gap.csv`, the detection-limit comparison in `data/detection_vs_predicted.csv`.
+Human decisions (Eva): project idea and scope, choice of dataset, and review of the monitoring
+assessment in `data/measurement_gap.csv` and the detection-limit comparison in
+`data/detection_vs_predicted.csv` (both compiled with Claude chat).

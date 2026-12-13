@@ -1,5 +1,7 @@
 # Nano Blind Spot
 
+**Live demo: <https://evaschin.github.io/nano-gap-map/dashboard/>**
+
 **Where engineered nanomaterials go in Europe, and whether anyone actually measures them there.**
 
 ![The dashboard header: nearly half of the nano-TiO₂ released into Europe's environment ends up on fields, spread with sewage sludge](docs/screenshot.png)

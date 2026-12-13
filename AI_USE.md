@@ -25,5 +25,12 @@ Hackathon rule: declare which AI tools were used and how.
   with headless Edge, fixed a crash (no Ag sludge-soil data) and Sankey layout loops, and
   drafted README.md and this log.
 
+### Sun 13 Dec 2026, about 12:30 Berlin time (11:30 UTC)
+
+- A second Claude Code session (repo setup) installed the GitHub CLI, re-ran every page ×
+  material × year combination headlessly (36/36 passed) and started the real server to check it
+  responds. It changed the commit email to Eva's GitHub noreply address (author dates and file
+  contents unchanged), then created this public repo and pushed, after Eva gave the go-ahead.
+
 Human decisions (Eva): project idea and scope, choice of dataset, the monitoring assessment in
 `data/measurement_gap.csv`.

@@ -59,6 +59,13 @@ Hackathon rule: declare which AI tools were used and how.
   EU-wide sludge split (51–58% to soil depending on year) and added it as a dashed line.
   It re-ran every page × material × year (36/36 passed), checked screenshots, and updated the README.
 
+### Sun 13 Dec 2026, about 13:30 Berlin time
+
+- Eva supplied `data/google_trends_nanotechnology.csv` (Google Trends export). Claude Code added
+  the "After the headlines" chart (search interest vs. modelled EU production, 2004–2020) to the
+  first page, recommended two panels on a shared year axis instead of a second y-axis (the four
+  materials span four orders of magnitude), and updated the README.
+
 Human decisions (Eva): project idea and scope, choice of dataset, and review of the monitoring
 assessment in `data/measurement_gap.csv` and the detection-limit comparison in
 `data/detection_vs_predicted.csv` (both compiled with Claude chat).

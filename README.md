@@ -1,0 +1,148 @@
+# Nano Blind Spot
+
+**Where engineered nanomaterials go in Europe, and whether anyone actually measures them there.**
+
+A small Streamlit app built in 24 h for the Blind Spot Hackathon (theme: *After the headlines*).
+
+> ⚠️ Everything in the flow charts is a **model prediction, not a measurement**. That is exactly the point.
+
+![status: hackathon prototype](https://img.shields.io/badge/status-hackathon%20prototype-orange)
+
+## Problem
+
+Nanomaterials were a headline topic for years: nanosilver in sports socks, nano-TiO₂ and ZnO in
+sunscreen, and the EU ban of titanium dioxide (E171) as a food additive in 2022. The headlines
+moved on, but the materials did not. Every year, thousands of tonnes of engineered nano-TiO₂,
+nano-ZnO, nanosilver and carbon nanotubes are produced in or imported into Europe, put into
+products, and washed, worn, thrown away and burned.
+
+Researchers can estimate where they end up. The best estimates come from Empa's
+*dynamic probabilistic material flow model*. But these estimates sit in CSV files on
+Zenodo, and for most material/compartment pairs, **nobody routinely measures whether the
+predictions are right.** This app puts both facts on one screen.
+
+## What the app shows
+
+1. **Where it goes:** a Sankey diagram from production → manufacturing → products → wastewater /
+   waste systems → final destinations (surface water, soil, sludge-treated soil, subsurface, air,
+   landfill, incineration, recycling, export), for each material and any year 2000–2020.
+2. **Over time:** how much reaches each environmental compartment per year (or cumulatively),
+   with the model's 25th–75th percentile range.
+3. **Measured?:** the model's predicted amounts next to our literature assessment of whether
+   each material is monitored in each compartment, with the best available method, the main
+   obstacle and a source.
+
+Example (nano-TiO₂, 2020, model means): about **107,600 t** entered the European system,
+about **44,900 t (42%)** went directly into air, surface water or soil, and about **36,200 t**
+was added to products still in use (to be released in later years). In our assessment, **0 of 20**
+material × compartment pairs are routinely monitored, and 7 have no working method at all.
+
+## Why it matters
+
+- **Scale:** the model puts tens of thousands of tonnes per year of nano-TiO₂ into European
+  surface water, soil and subsurface. Its largest single final destination (about 22,000 t in 2020)
+  is soil treated with sewage sludge.
+- **Accumulation:** soil and sediment do not flush. The cumulative view in the app shows what has
+  built up since 2000. In 2020, roughly 27–34% of each year's production of Ag, TiO₂ and ZnO
+  (70% for CNT) was added to products still in use, to be released later.
+- **No feedback loop:** environmental regulation works by *measuring* and comparing against
+  limits. Where no routine method exists, there is no measurement, so there is no limit and no
+  enforcement. Models stay unvalidated, and the topic stays invisible once the headlines stop.
+
+## Who else works on this
+
+- **Empa (Swiss Federal Laboratories for Materials Science and Technology), Nowack group:** they
+  built the material flow models used here. This app adds nothing to their science; it makes
+  their published results explorable and sets them against the monitoring gap.
+- **EU research projects**, e.g. **NanoFASE** (Horizon 2020, which funded this dataset): fate and
+  exposure modelling of nanomaterials.
+- **Regulators and registries:** the **EU Observatory for Nanomaterials (EUON, run by ECHA)**,
+  nanoform-specific REACH information requirements (since 2020), and national nano registries
+  (e.g. France, Belgium, Denmark). These track what is placed *on the market*, not what is
+  found *in the environment*.
+- **Analytical chemistry groups** developing single-particle ICP-MS / ICP-TOFMS, electron
+  microscopy and thermal methods (see the sources in `data/measurement_gap.csv`).
+
+**What we found missing:** a place where predicted environmental flows and actual monitoring
+status are visible side by side. In our search, none of the 20 material × compartment pairs has
+routine environmental monitoring.
+
+**What we searched:** _TODO (Eva): list search terms, databases (e.g. Google Scholar, PubMed,
+EU monitoring programmes) and dates, so judges can check the neglectedness claim._
+
+## Why 24 h is enough
+
+The hard science already exists and is open. The model results have been public since 2019.
+What was missing is small and concrete: reading ~5,000 rows of raw model output, grouping ~150
+model nodes into something a person can read, and putting it next to a monitoring check. That
+fits in a day. Solving the monitoring gap itself (new methods, monitoring programmes) does not,
+and we don't claim to.
+
+## Data sources
+
+- **Material flows:** Rajkovic S., Bornhöft N.A., van der Weijden R., Nowack B., Adam V. (2020).
+  *Dynamic probabilistic material flow analysis of engineered nanomaterials in European waste
+  treatment systems.* Waste Management 113:118–131.
+  Raw results: *DPMFA_EU_ENM_2000-2020*, Zenodo,
+  [doi:10.5281/zenodo.3458969](https://doi.org/10.5281/zenodo.3458969),
+  licence **CC BY-SA 4.0**. Files are included unchanged in `Downloaded Data/Zenodo/`.
+  Any data derived from them in this app is shared under the same licence.
+- **Monitoring status:** `data/measurement_gap.csv`, our own assessment from a literature search.
+  Each row lists method, obstacle, evidence and a source link.
+
+## How it works
+
+- `nano_data.py` reads the `AllFlows_<stat>` files (mean, Q25, Q75) and:
+  - groups the model's ~150 nodes into 11 stages (`stage_of()`)
+  - sorts every end point into 10 destinations (`fate_of()`)
+  - computes in-use stock as "what enters the products stage minus what leaves it that year"
+  - checks that every stage balances (inflow = outflow) for all materials and years
+- `app.py` is the Streamlit interface (Plotly charts).
+- The "Means and Std for flow charts" files are included but not used. They are an aggregated
+  version of the same results.
+
+## Run it locally (Windows)
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+The app opens at http://localhost:8501.
+
+## Limitations (what it can't do)
+
+- **Model, not measurement.** All flows are model estimates for Europe as a whole: no countries,
+  no rivers, no concentrations. The model ends in 2020.
+- **Units** are not stated in the Zenodo files. We show them as tonnes per year, as in the paper.
+- **Uncertainty:** the bands are the 25th–75th percentiles of the model's simulations. The
+  distributions are skewed, so the mean sometimes lies above the 75th percentile. For grouped
+  categories (e.g. "Landfill" = several model flows), we add up the per-flow percentiles. This is
+  an approximation, not the true percentile of the total.
+- **Our grouping** of model nodes into stages and destinations is our own choice (see
+  `nano_data.py`). "Eliminated" means the model counts the material as no longer present as a
+  nanomaterial (dissolved, transformed or burned).
+- **Sediment** is not in this model; it ends at surface water. **Wastewater** on the Measured?
+  page is a pathway (all material entering wastewater), not a final destination.
+- **Data quirks we found:** the silver (Ag) files contain no flow to sludge-treated soil, which we
+  show as-is. The ZnO files contain one row twice (sewer overflow → surface water); we count it
+  once, which matches the dataset's own flow-chart file.
+- **Monitoring table:** 20 rows from a time-boxed search. It is not a systematic review, and
+  absence of evidence in our search is not proof that nobody measures it. Covers only these four
+  materials.
+
+## Pre-existing code
+
+None. All code was written during the hackathon. The data files are third-party (see above).
+
+## AI tools used
+
+- **Claude Code (Claude Opus 5.5)** in VS Code: inspected the CSV structure, wrote `nano_data.py`
+  and `app.py`, ran automated checks (every page × material × year) and screenshots, fixed bugs,
+  and drafted this README. All numbers quoted here were produced by running the code on the data.
+- **Claude (chat):** _TODO (Eva): describe what you used it for, e.g. the literature search
+  behind `data/measurement_gap.csv`._
+
+Details and a running log: [AI_USE.md](AI_USE.md).

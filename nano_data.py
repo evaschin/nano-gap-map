@@ -17,9 +17,11 @@ MATERIALS = ["Ag", "CNT", "TiO2", "ZnO"]
 MATERIAL_NAMES = {
     "Ag": "Nano-silver (Ag)",
     "CNT": "Carbon nanotubes (CNT)",
-    "TiO2": "Nano-titanium dioxide (TiO2)",
+    "TiO2": "Nano-titanium dioxide (TiO₂)",
     "ZnO": "Nano-zinc oxide (ZnO)",
 }
+# Short label shown on screen (the key "TiO2" stays plain ASCII because it is used in file names).
+MATERIAL_LABEL = {m: m.replace("TiO2", "TiO₂") for m in MATERIALS}
 STATS = ["mean", "Q25", "Q75", "min", "max", "std"]
 YEARS = list(range(2000, 2021))
 

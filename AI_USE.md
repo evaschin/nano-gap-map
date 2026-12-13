@@ -94,6 +94,14 @@ Hackathon rule: declare which AI tools were used and how.
   the 42% vs 48% figures (recomputed from the data), added a data licence line, used TiO₂
   consistently, and added a screenshot of the Measured? page (`docs/screenshot.png`).
 
+### Sun 13 Dec 2026, about 14:50–15:00 Berlin time
+
+- Eva asked to make the app's wording match the README. Claude Code changed visible labels to
+  TiO₂ (data keys unchanged), softened firm wording ("Unmonitored release" → "No routine
+  monitoring found", "whether anyone routinely monitors" → "whether our literature search found
+  routine monitoring"), corrected "goes directly into the environment" to "ends up in the
+  environment (by any route)", re-ran the checks and retook the README screenshot.
+
 Human decisions (Eva): project idea and scope, choice of dataset, and review of the monitoring
 assessment in `data/measurement_gap.csv` and the detection-limit comparison in
 `data/detection_vs_predicted.csv` (both compiled with Claude chat).

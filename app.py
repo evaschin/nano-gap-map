@@ -277,11 +277,11 @@ def headlines_chart() -> None:
     for m in order:
         fig.add_trace(go.Scatter(
             x=p.index, y=p[m], mode="lines", line=dict(color=MATERIAL_COLOR[m], width=2),
-            name=m, showlegend=False,
-            hovertemplate=f"%{{x}}: {m} %{{y:,.0f}} t<extra></extra>",
+            name=nd.MATERIAL_LABEL[m], showlegend=False,
+            hovertemplate=f"%{{x}}: {nd.MATERIAL_LABEL[m]} %{{y:,.0f}} t<extra></extra>",
         ), row=2, col=1)
         fig.add_annotation(x=y1, y=math.log10(p.loc[y1, m]), xanchor="left", xshift=8,
-                           text=f"<b>{m}</b> {fmt_t(p.loc[y1, m])}", showarrow=False,
+                           text=f"<b>{nd.MATERIAL_LABEL[m]}</b> {fmt_t(p.loc[y1, m])}", showarrow=False,
                            row=2, col=1)
     fig.update_yaxes(range=[0, 105], title_text="interest", row=1, col=1,
                      gridcolor="rgba(128,128,128,0.15)")
@@ -417,9 +417,9 @@ def page_flows() -> None:
     c1, c2, c3 = st.columns(3)
     c1.metric("Produced in / imported to Europe", fmt_t(produced))
     c2.metric(
-        "Released straight into the environment",
+        "Ends up in the environment",
         fmt_t(env),
-        help="Surface water + natural & urban soil + sludge-treated soil + subsurface + air.",
+        help="Surface water + natural & urban soil + sludge-treated soil + subsurface + air, by any route (including via sewage sludge).",
     )
     c3.metric(
         "Stays inside products this year",
@@ -427,7 +427,7 @@ def page_flows() -> None:
         help="Added to the in-use stock: it will be released in later years.",
     )
     st.caption(
-        f"{env / produced:.0%} of this year's production goes directly into air, water or soil; "
+        f"{env / produced:.0%} of this year's production ends up in air, water, soil or subsurface (by any route); "
         f"{stock / produced:.0%} piles up in products still in use (released later)."
     )
 
@@ -767,7 +767,7 @@ def size_chart() -> None:
 
     for m in SIZE_ORDER:
         for key, label in SIZE_SETUPS:
-            y = (m, label)
+            y = (nd.MATERIAL_LABEL[m], label)
             size = parse_size(d.loc[m, f"min_detectable_size_nm_{key}"]) if m in d.index else None
             if size is None:
                 why = " – this method measures metals, not carbon" if m == "CNT" else ""
@@ -775,15 +775,15 @@ def size_chart() -> None:
                 continue
             lo, hi = size
             setup = d.loc[m, "setup_best"] if key == "best" else "standard single-particle ICP-MS"
-            add("track", y, 100, 0, hover=f"{m}, {label}: detectable above {hi:g} nm")
+            add("track", y, 100, 0, hover=f"{nd.MATERIAL_LABEL[m]}, {label}: detectable above {hi:g} nm")
             if hi > lo:
-                add("invisible", y, lo, 0, hover=f"{m}, {label}: invisible below {lo:g} nm")
+                add("invisible", y, lo, 0, hover=f"{nd.MATERIAL_LABEL[m]}, {label}: invisible below {lo:g} nm")
                 add("some", y, hi - lo, lo, text=f"{lo:g}–{hi:g} nm",
-                    hover=f"{m}, {label}: smallest detectable size {lo:g}–{hi:g} nm, "
+                    hover=f"{nd.MATERIAL_LABEL[m]}, {label}: smallest detectable size {lo:g}–{hi:g} nm, "
                           f"depending on instrument<br>{setup}")
             else:
                 add("invisible", y, lo, 0, text=f"{lo:g} nm",
-                    hover=f"{m}, {label}: invisible below {lo:g} nm<br>{setup}")
+                    hover=f"{nd.MATERIAL_LABEL[m]}, {label}: invisible below {lo:g} nm<br>{setup}")
 
     fig.update_layout(
         barmode="overlay", height=150 + 46 * len(SIZE_ORDER) * len(SIZE_SETUPS),
@@ -811,7 +811,7 @@ def size_chart() -> None:
             "<https://doi.org/10.1021/es502422v>"
         )
         st.dataframe(
-            d.reset_index(), hide_index=True, width="stretch",
+            d.reset_index().replace({"material": nd.MATERIAL_LABEL}), hide_index=True, width="stretch",
             column_config={"source_best": st.column_config.LinkColumn("source_best"),
                            "source_standard": st.column_config.LinkColumn("source_standard")},
         )
@@ -820,8 +820,8 @@ def size_chart() -> None:
 def page_measured() -> None:
     st.title("Predicted vs. routinely measured")
     st.write(
-        "Left: how much the model says reaches each compartment. Right: whether anyone "
-        "**routinely monitors** that nanomaterial there, from our literature search."
+        "Left: how much the model says reaches each compartment. Right: whether our literature "
+        "search found **routine monitoring** of that nanomaterial there."
     )
 
     if not MEASUREMENT_FILE.exists():
@@ -842,12 +842,13 @@ def page_measured() -> None:
     final_sinks = unmonitored[unmonitored.compartment != "wastewater & sewage sludge"]
     c1, c2, c3 = st.columns(3)
     c1.metric("Material × compartment pairs routinely monitored", f"{n_routine} of {len(df)}")
-    c2.metric("…with no working method at all", f"{(df.measurement_status == 'no_method').sum()}")
+    c2.metric("…with no working method found", f"{(df.measurement_status == 'no_method').sum()}")
     c3.metric(
-        f"Unmonitored release to water, soil & air ({year})",
+        f"No routine monitoring found ({year})",
         fmt_t(final_sinks["predicted"].fillna(0).sum()),
-        help="Sum over all four materials of surface water + soil + air, for pairs not routinely "
-             "monitored. Wastewater is excluded because it is a pathway, not a final destination; "
+        help="Predicted release to water, soil & air. Sum over all four materials of surface water "
+             "+ soil + air, for pairs where we found "
+             "no routine monitoring. Wastewater is excluded because it is a pathway, not a final destination; "
              "subsurface and sediment are not in the table.",
     )
 
@@ -859,6 +860,7 @@ def page_measured() -> None:
         .reindex(index=[c for c in order if c in set(df.compartment)] +
                  sorted(set(df.compartment) - set(order)))
         .reindex(columns=[m for m in nd.MATERIALS if m in set(df.material)])
+        .rename(columns=nd.MATERIAL_LABEL)
     )
     st.dataframe(grid.fillna("–"), width="stretch")
 

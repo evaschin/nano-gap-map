@@ -3,8 +3,8 @@
 24h online hackathon. Theme: **neglected problems**: "Nobody's building this. That's the point."
 
 ## Deadlines (AoE = UTC-12)
-- Kickoff: Sat 12 Dec 2026, 06:00 AoE (18:00 UTC). A **kickoff phrase** is revealed, and the project MUST connect to it.
-- Submit: Sun 13 Dec 2026, **06:00 AoE (18:00 UTC)**: public repo link + 2–3 min demo video via the submission form.
+- Kickoff: Sat 12 Dec 2026. The **key phrase** is "**After the headlines**": build for a problem that left the news but never got solved. The project MUST connect to it.
+- Submit: Sun 13 Dec 2026, **06:00 AoE (18:00 UTC = 1 PM ET)**, no extensions. The captain fills in the Team Submission Form once: public repo link, **2-minute demo video as a public link (judges stop watching at 2:00)**, how it connects to the key phrase (**max 2 sentences**), a description (why it matters, what inspired it, how it works; **max 2,000 characters**). A link where judges can try the app is optional but helps. (Source: kickoff deck.)
 - Stop building ~2h before the deadline to record the video and write the README.
 
 ## Hard rules

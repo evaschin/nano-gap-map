@@ -91,7 +91,7 @@ STAGE_COLUMN = {
     "Manufacturing": 0.12,
     "Products (use & end of life)": 0.25,
     "Wastewater": 0.38,
-    "Solid waste collection & sorting": 0.31,
+    "Solid waste collection & sorting": 0.38,
     "Sewer network": 0.5,
     "No sewer connection": 0.5,
     "Wastewater treatment plant": 0.62,

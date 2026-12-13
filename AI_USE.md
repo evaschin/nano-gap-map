@@ -59,7 +59,7 @@ Hackathon rule: declare which AI tools were used and how.
   EU-wide sludge split (51–58% to soil depending on year) and added it as a dashed line.
   It re-ran every page × material × year (36/36 passed), checked screenshots, and updated the README.
 
-### Sun 13 Dec 2026, about 13:30 Berlin time
+### Sun 13 Dec 2026, about 13:00–13:20 Berlin time
 
 - Eva supplied `data/google_trends_nanotechnology.csv` (Google Trends export). Claude Code added
   the "After the headlines" chart (search interest vs. modelled EU production, 2004–2020) to the

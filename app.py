@@ -216,6 +216,92 @@ st.warning(
 
 
 # ------------------------------------------------------------------ page 1
+TRENDS_FILE = Path(__file__).parent / "data" / "google_trends_nanotechnology.csv"
+# Categorical slots 1-4 of the validated palette, in fixed order (colour follows the material).
+MATERIAL_COLOR = {"TiO2": "#257de0", "ZnO": "#f47230", "CNT": "#00b894", "Ag": "#f2a600"}
+ATTENTION_COLOR = "#666666"
+HEADLINE_YEARS = range(2004, 2021)  # overlap of Google Trends (2004-) and the Empa model (-2020)
+
+
+@st.cache_data
+def trends_yearly() -> pd.Series:
+    """Yearly average of Google Trends monthly interest (0-100), indexed by year.
+
+    Google Trends exports sometimes start with 1-2 extra lines ("Category: ...", blank) before
+    the real header, so look for the header line first."""
+    lines = TRENDS_FILE.read_text(encoding="utf-8-sig").splitlines()
+    skip = next(i for i, ln in enumerate(lines)
+                if ln.strip().strip('"').lower().startswith(("time", "month", "week")))
+    g = pd.read_csv(TRENDS_FILE, skiprows=skip, encoding="utf-8-sig")
+    g.columns = ["month", "interest"]
+    # Google writes "<1" for tiny values; count it as 0.5.
+    g["interest"] = pd.to_numeric(g["interest"].astype(str).str.replace("<1", "0.5"), errors="coerce")
+    g["year"] = pd.to_datetime(g["month"]).dt.year
+    full = g.groupby("year")["interest"].count() == 12  # only complete years
+    return g.groupby("year")["interest"].mean()[full]
+
+
+@st.cache_data
+def production_table() -> pd.DataFrame:
+    return pd.DataFrame({m: nd.production_over_time(m) for m in nd.MATERIALS})
+
+
+def headlines_chart() -> None:
+    """'After the headlines': search interest vs. modelled EU production, 2004-2020."""
+    st.subheader("After the headlines")
+    if not TRENDS_FILE.exists():
+        st.info("data/google_trends_nanotechnology.csv not found.")
+        return
+    t = trends_yearly().reindex(HEADLINE_YEARS)
+    p = production_table().reindex(HEADLINE_YEARS)
+    y0, y1 = HEADLINE_YEARS[0], HEADLINE_YEARS[-1]
+
+    fig = make_subplots(
+        rows=2, cols=1, shared_xaxes=True, row_heights=[0.4, 0.6], vertical_spacing=0.12,
+        subplot_titles=[
+            "Search interest in “nanotechnology” (Google Trends, yearly average, peak = 100)",
+            "Modelled amount entering Europe per year (Empa model, tonnes, log scale)",
+        ],
+    )
+    fig.add_trace(go.Scatter(
+        x=t.index, y=t.values, mode="lines+markers", line=dict(color=ATTENTION_COLOR, width=2),
+        marker=dict(size=6), showlegend=False,
+        hovertemplate="%{x}: search interest %{y:.0f}<extra></extra>",
+    ), row=1, col=1)
+    for yr in (y0, y1):  # label first and last point only
+        fig.add_annotation(x=yr, y=t[yr], text=f"{t[yr]:.0f}", showarrow=False, font_color=ATTENTION_COLOR,
+                           yshift=14, row=1, col=1)
+
+    order = p.loc[y1].sort_values(ascending=False).index  # top-to-bottom at the line ends
+    for m in order:
+        fig.add_trace(go.Scatter(
+            x=p.index, y=p[m], mode="lines", line=dict(color=MATERIAL_COLOR[m], width=2),
+            name=m, showlegend=False,
+            hovertemplate=f"%{{x}}: {m} %{{y:,.0f}} t<extra></extra>",
+        ), row=2, col=1)
+        fig.add_annotation(x=y1, y=math.log10(p.loc[y1, m]), xanchor="left", xshift=8,
+                           text=f"<b>{m}</b> {fmt_t(p.loc[y1, m])}", showarrow=False,
+                           row=2, col=1)
+    fig.update_yaxes(range=[0, 105], title_text="interest", row=1, col=1,
+                     gridcolor="rgba(128,128,128,0.15)")
+    fig.update_yaxes(type="log", title_text="tonnes / year", row=2, col=1, dtick=1,
+                     gridcolor="rgba(128,128,128,0.15)")
+    fig.update_xaxes(range=[y0 - 0.5, y1 + 0.5], dtick=2, gridcolor="rgba(128,128,128,0.15)")
+    fig.update_xaxes(showticklabels=True, row=1, col=1)
+    fig.update_annotations(selector=dict(xref="paper"), font_size=13, xanchor="left", x=0)
+    fig.update_layout(height=560, margin=dict(l=10, r=110, t=40, b=10), hovermode="x unified")
+    st.plotly_chart(fig, width="stretch")
+
+    growth = p.loc[y1] / p.loc[y0]
+    st.caption(
+        f"**Public attention fell while the amounts kept growing.** Search interest dropped from "
+        f"{t[y0]:.0f} ({y0}) to {t[y1]:.0f} ({y1}), −{1 - t[y1] / t[y0]:.0%}; over the same years "
+        f"the modelled amount of each nanomaterial grew {growth.min():.0f}–{growth.max():.0f}×. "
+        "Google Trends shows relative search interest (peak month = 100), not news volume. "
+        "Both panels share the year axis; each has its own scale."
+    )
+
+
 def page_flows() -> None:
     st.title(f"Where does {nd.MATERIAL_NAMES[material]} go? ({year})")
 
@@ -243,6 +329,8 @@ def page_flows() -> None:
         f"{env / produced:.0%} of this year's production goes directly into air, water or soil; "
         f"{stock / produced:.0%} piles up in products still in use (released later)."
     )
+
+    headlines_chart()
 
     # ---- Sankey
     st.subheader("Flow from production to final destination")

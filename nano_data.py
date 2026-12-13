@@ -226,3 +226,9 @@ def node_balance(links: pd.DataFrame) -> pd.Series:
     inflow = links.groupby("target")["value"].sum()
     outflow = links.groupby("source")["value"].sum()
     return inflow.sub(outflow, fill_value=0).reindex(STAGES).dropna()
+
+
+def production_over_time(material: str) -> pd.Series:
+    """Modelled amount entering the European system per year (mean, tonnes), indexed by year."""
+    f = load_flows(material, "mean")
+    return f[f["source"] == "Total Inflow"].groupby("year")["value"].sum()

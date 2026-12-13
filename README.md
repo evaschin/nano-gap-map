@@ -42,6 +42,11 @@ predictions are right.** This app puts both facts on one screen.
    (Estonia). For TiO₂, sludge-treated soil is the model's largest environmental destination
    (48% of environmental releases, 2000–2020). But the model uses **one EU-wide split** (about
    53% of sludge to soil in 2020), shown as a dashed line.
+6. **After the headlines** (top of the Where it goes page): Google Trends search interest in
+   "nanotechnology" (yearly average) above the modelled amount of each nanomaterial entering
+   Europe, 2004–2020. Search interest fell from 78 to 10 (−87%) while each material grew about
+   20–24×. Two panels on a shared year axis; the amounts are on a log scale, so all four
+   materials stay visible.
 
 Example (nano-TiO₂, 2020, model means): about **107,600 t** entered the European system,
 about **44,900 t (42%)** went directly into air, surface water or soil, and about **36,200 t**
@@ -122,6 +127,10 @@ and we don't claim to.
   Eurostat structure (code list) file for this dataset, which `make_sludge_csv.py` needs to turn
   country and indicator codes into names. The script converts both into `data/eurostat_sludge.csv` (12,929 values, 36
   countries, 1970–2024). The chart uses urban wastewater treatment plants, thousand tonnes.
+- **Search interest:** Google Trends, search term "nanotechnology", monthly, January 2004 to
+  December 2026, scaled 0–100 (100 = the month with the most interest), file
+  `data/google_trends_nanotechnology.csv`, added 13 Dec 2026. The region is not recorded in the
+  file. The app uses yearly averages of complete years, 2004–2020 (the overlap with the model).
 
 ## How it works
 
@@ -177,6 +186,11 @@ The app opens at http://localhost:8501.
   for model years (≤ 2020), the Eurostat bars mostly for 2024. We only show that practice varies;
   we have not re-run the model per country, so the chart does not say how much nanomaterial
   reaches soil in Austria.
+- **"After the headlines" chart:** Google Trends is **relative search interest**, not news volume
+  or the number of articles. It covers one English search term, and a fall can also mean people
+  search other words (e.g. "nanomaterials"). The production line is the Empa model's estimate,
+  not reported statistics. The chart shows the two trends side by side; it does not show that
+  one causes the other.
 
 ## Pre-existing code
 
